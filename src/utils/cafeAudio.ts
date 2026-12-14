@@ -404,6 +404,34 @@ export function playLayerSweep(enabled: boolean, ratio0to1: number): void {
   });
 }
 
+/**
+ * Plays a theatrical multi-stage brass clasp release, porcelain lid unseal,
+ * and ascending Rhodes crema swell timed to the 3D coffee cup dive sequence.
+ */
+export function playCupOpenAndDive(enabled: boolean): void {
+  if (!enabled) return;
+  runWithReadyAudio((ctx, bus) => {
+    const now = ctx.currentTime;
+    // Brass clasp snap + porcelain rim unseal
+    playPorcelainSaucerTap(ctx, bus, now, 1.18);
+    playPorcelainSaucerTap(ctx, bus, now + 0.14, 0.92);
+
+    // Rising barista Fmaj9 -> C6/9 shimmer across the lid swing & dive
+    const swell = [
+      { hz: 261.63, delay: 0.08, dur: 1.25, gain: 0.09 },
+      { hz: 349.23, delay: 0.22, dur: 1.35, gain: 0.11 },
+      { hz: 440.0, delay: 0.38, dur: 1.4, gain: 0.105 },
+      { hz: 523.25, delay: 0.56, dur: 1.3, gain: 0.1 },
+      { hz: 659.25, delay: 0.85, dur: 1.2, gain: 0.095 },
+      { hz: 783.99, delay: 1.22, dur: 1.1, gain: 0.085 },
+      { hz: 880.0, delay: 1.55, dur: 1.05, gain: 0.075 },
+    ];
+    swell.forEach((n) => {
+      playWarmRhodesNote(ctx, bus, n.hz, now + n.delay, n.dur, n.gain, true);
+    });
+  });
+}
+
 function scheduleAmbientBar(): void {
   if (!ambientActive || (typeof document !== 'undefined' && document.hidden)) {
     return;

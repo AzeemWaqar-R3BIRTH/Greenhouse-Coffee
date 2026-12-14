@@ -53,7 +53,7 @@ export function ChaptersOneToThree({
                 id="heading-chapter-01"
                 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#093B32] leading-[1.08]"
               >
-                Turn Local Attention Into Packed Tables Across Maskan and Jauhar.
+                Great Coffee and Spacious Seating. So Why Are Weekday Tables Still Empty?
               </h1>
 
               <p className="mt-5 text-base sm:text-lg leading-relaxed text-[#24322D]">

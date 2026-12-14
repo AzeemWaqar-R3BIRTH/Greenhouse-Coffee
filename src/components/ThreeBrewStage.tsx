@@ -26,6 +26,8 @@ interface ThreeBrewStageProps {
   services: CoreServiceItem[];
   selectedServiceId: ServiceId;
   onSelectService: (id: ServiceId) => void;
+  soundEnabled?: boolean;
+  onSoundEnabledChange?: (enabled: boolean) => void;
 }
 
 // Pre-allocated scratch vectors (zero GC allocations during render loop)
@@ -64,13 +66,20 @@ export function ThreeBrewStage({
   services,
   selectedServiceId,
   onSelectService,
+  soundEnabled: controlledSoundEnabled,
+  onSoundEnabledChange,
 }: ThreeBrewStageProps) {
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
 
   const [expandRatio, setExpandRatio] = useState(0);
   const [activePreset, setActivePreset] = useState<ArchitectureViewPreset>('overview');
   const [dockExpanded, setDockExpanded] = useState(true);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [localSoundEnabled, setLocalSoundEnabled] = useState(false);
+  const soundEnabled = controlledSoundEnabled ?? localSoundEnabled;
+  const setSoundEnabled = (val: boolean) => {
+    setLocalSoundEnabled(val);
+    onSoundEnabledChange?.(val);
+  };
   const [audioState, setAudioState] = useState<CafeAudioState>(() => getCafeAudioState());
   const [webglFailed, setWebglFailed] = useState(false);
 

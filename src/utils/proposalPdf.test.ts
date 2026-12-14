@@ -28,7 +28,7 @@ test('buildProposalPdf embeds Rex Media PNG logo, 8 chapters, PKR 400,000 retain
 
   // Verify exact Chapter 01 headline, Chapter 08 required heading, and PKR 400,000 retainer
   assert.ok(
-    extractedText.includes('Turn Local Attention Into Packed Tables Across Maskan and Jauhar.'),
+    extractedText.includes('Great Coffee and Spacious Seating. So Why Are Weekday Tables Still Empty?'),
     'Expected updated Chapter 01 headline in PDF text'
   );
   assert.ok(

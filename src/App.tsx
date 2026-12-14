@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import {
+  Coffee,
   Download,
   ExternalLink,
   Mail,
@@ -12,6 +13,7 @@ import { BrandPreloader } from './components/BrandPreloader';
 import { ChapterEightInvestment } from './components/ChapterEightInvestment';
 import { ChaptersFiveToSeven } from './components/ChaptersFiveToSeven';
 import { ChaptersOneToThree } from './components/ChaptersOneToThree';
+import { CoffeeCupIntroPortal } from './components/CoffeeCupIntroPortal';
 import { DynamicCursor } from './components/DynamicCursor';
 import { EmailInquiryModal } from './components/ProposalModals';
 import { ThreeBrewStage } from './components/ThreeBrewStage';
@@ -22,7 +24,9 @@ import {
   REX_MEDIA_CONTACT,
 } from './data/greenhouseData';
 import type { ServiceId } from './types/proposal';
+import { setCafeAmbienceActive, unlockCafeAudio } from './utils/cafeAudio';
 import { buildInquiryBody, buildWhatsAppBookingUrl } from './utils/contactLinks';
+import { shouldBypassCupIntro } from './utils/cupDiveTimeline';
 import { downloadProposalPdf } from './utils/proposalPdf';
 
 const TOP_NAV_LINKS = [
@@ -33,17 +37,52 @@ const TOP_NAV_LINKS = [
   { href: '#chapter-08', label: 'Investment' },
 ] as const;
 
+function getInitialCupIntroOpen(): boolean {
+  if (typeof window === 'undefined') return false;
+  const reduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return !shouldBypassCupIntro(window.location.search, reduced);
+}
+
 export function App() {
   const [selectedServiceId, setSelectedServiceId] = useState<ServiceId>('reels');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [pdfGenerating, setPdfGenerating] = useState(false);
   const [pdfDownloaded, setPdfDownloaded] = useState(false);
+  const [cupIntroOpen, setCupIntroOpen] = useState<boolean>(() => getInitialCupIntroOpen());
+  const [soundEnabled, setSoundEnabled] = useState(false);
 
   const ch4 = PROPOSAL_CHAPTERS[3];
   const footerWhatsappUrl = buildWhatsAppBookingUrl(
     buildInquiryBody({ branchFocus: 'Both Branches (Maskan & Gulistan e Jauhar)' })
   );
+
+  const handleToggleGlobalSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      if (next) {
+        unlockCafeAudio();
+        setCafeAmbienceActive(true);
+      } else {
+        setCafeAmbienceActive(false);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleEnterFromCup = useCallback(() => {
+    setCupIntroOpen(false);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
+  const handleReplayCupIntro = useCallback(() => {
+    setMobileMenuOpen(false);
+    setCupIntroOpen(true);
+  }, []);
 
   // Execute PDF creation & download synchronously inside the click gesture so iOS/Android mobile browsers never block the file download
   const handleDownloadPdf = useCallback(() => {
@@ -62,6 +101,12 @@ export function App() {
   return (
     <div className="min-h-screen bg-[#F2EFE9] text-[#14201C] antialiased selection:bg-[#093B32] selection:text-[#FAF8F4]">
       <BrandPreloader />
+      <CoffeeCupIntroPortal
+        open={cupIntroOpen}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleGlobalSound}
+        onEnterProposal={handleEnterFromCup}
+      />
       <DynamicCursor />
 
       {/* Sticky 3 Zone Top Navigation Bar */}
@@ -209,6 +254,8 @@ export function App() {
                 services={CORE_SERVICES}
                 selectedServiceId={selectedServiceId}
                 onSelectService={setSelectedServiceId}
+                soundEnabled={soundEnabled}
+                onSoundEnabledChange={setSoundEnabled}
               />
             </div>
           </div>
@@ -305,6 +352,14 @@ export function App() {
                         ? 'Full Proposal PDF Saved'
                         : 'Download Full Proposal PDF'}
                   </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReplayCupIntro}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/8 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-[#FAF8F4] hover:bg-white/16 transition-colors cursor-pointer"
+                >
+                  <Coffee className="w-4 h-4 text-[#FFCA28]" />
+                  <span>Replay 3D Cup Entrance</span>
                 </button>
               </div>
             </div>
