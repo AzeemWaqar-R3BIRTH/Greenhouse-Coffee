@@ -1,0 +1,328 @@
+import { useCallback, useState } from 'react';
+import {
+  Download,
+  ExternalLink,
+  Mail,
+  Menu,
+  MessageCircle,
+  Phone,
+  X,
+} from 'lucide-react';
+import { BrandPreloader } from './components/BrandPreloader';
+import { ChapterEightInvestment } from './components/ChapterEightInvestment';
+import { ChaptersFiveToSeven } from './components/ChaptersFiveToSeven';
+import { ChaptersOneToThree } from './components/ChaptersOneToThree';
+import { DynamicCursor } from './components/DynamicCursor';
+import { EmailInquiryModal } from './components/ProposalModals';
+import { ThreeBrewStage } from './components/ThreeBrewStage';
+import {
+  CLIENT_PROFILE,
+  CORE_SERVICES,
+  PROPOSAL_CHAPTERS,
+  REX_MEDIA_CONTACT,
+} from './data/greenhouseData';
+import type { ServiceId } from './types/proposal';
+import { buildInquiryBody, buildWhatsAppBookingUrl } from './utils/contactLinks';
+import { downloadProposalPdf } from './utils/proposalPdf';
+
+const TOP_NAV_LINKS = [
+  { href: '#chapter-01', label: 'Wake Up' },
+  { href: '#chapter-03', label: 'Rivals' },
+  { href: '#chapter-04', label: 'Architecture' },
+  { href: '#chapter-07', label: 'Roadmap' },
+  { href: '#chapter-08', label: 'Investment' },
+] as const;
+
+export function App() {
+  const [selectedServiceId, setSelectedServiceId] = useState<ServiceId>('reels');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [pdfDownloaded, setPdfDownloaded] = useState(false);
+
+  const ch4 = PROPOSAL_CHAPTERS[3];
+  const footerWhatsappUrl = buildWhatsAppBookingUrl(
+    buildInquiryBody({ branchFocus: 'Both Branches (Maskan & Gulistan e Jauhar)' })
+  );
+
+  // Execute PDF creation & download synchronously inside the click gesture so iOS/Android mobile browsers never block the file download
+  const handleDownloadPdf = useCallback(() => {
+    setPdfGenerating(true);
+    try {
+      downloadProposalPdf({
+        proposalUrl: typeof window !== 'undefined' ? window.location.href : undefined,
+      });
+      setPdfDownloaded(true);
+      window.setTimeout(() => setPdfDownloaded(false), 2000);
+    } finally {
+      setPdfGenerating(false);
+    }
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[#F2EFE9] text-[#14201C] antialiased selection:bg-[#093B32] selection:text-[#FAF8F4]">
+      <BrandPreloader />
+      <DynamicCursor />
+
+      {/* Sticky 3 Zone Top Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-[#093B32]/14 bg-[#FAF8F4]/95 backdrop-blur-md print:hidden">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+          {/* Left Zone: Transparent Rex Media Logo + Client Identifier */}
+          <a
+            href="#chapter-01"
+            className="flex items-center gap-3 min-w-0 min-h-[44px] shrink-0 focus:outline-none"
+            aria-label="Rex Media Growth Proposal for The Greenhouse Coffee"
+          >
+            <img
+              src="./assets/brand/rex-media-logo-dark.png"
+              alt="Rex Media"
+              className="h-7 sm:h-8 w-auto object-contain shrink-0"
+            />
+            <span
+              aria-hidden="true"
+              className="hidden sm:inline-block h-5 w-px bg-[#093B32]/20 shrink-0"
+            />
+            <span className="hidden sm:inline-block font-display text-sm font-bold text-[#093B32] whitespace-nowrap">
+              {CLIENT_PROFILE.brandName}
+            </span>
+          </a>
+
+          {/* Center Zone: Clean Single Line Desktop Navigation */}
+          <nav
+            aria-label="Proposal Chapters"
+            className="hidden lg:flex items-center gap-1"
+          >
+            {TOP_NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="rounded-md px-3 py-2 min-h-[40px] inline-flex items-center text-xs font-semibold uppercase tracking-[0.12em] text-[#283B35] hover:bg-[#093B32]/8 hover:text-[#093B32] transition-colors whitespace-nowrap"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Right Zone: Primary CTA + Mobile Menu Toggle */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={pdfGenerating}
+              aria-label="Download Full Proposal PDF"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#093B32]/25 bg-white px-3.5 py-2 min-h-[40px] text-xs font-semibold text-[#093B32] hover:bg-[#F2EFE9] disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-[#7A522C]" />
+              <span>{pdfGenerating ? 'Preparing...' : pdfDownloaded ? 'PDF Saved' : 'PDF'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setEmailModalOpen(true)}
+              className="inline-flex items-center justify-center rounded-lg bg-[#093B32] px-3.5 sm:px-4 py-2 min-h-[42px] text-xs font-semibold text-[#FAF8F4] hover:bg-[#0E4E42] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <span>Order Your Growth</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Close chapter menu' : 'Open chapter menu'}
+              className="lg:hidden inline-flex h-[42px] w-[42px] items-center justify-center rounded-lg border border-[#093B32]/25 bg-white text-[#093B32] hover:bg-[#F2EFE9] transition-colors cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile & Tablet Chapter Drawer */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile Proposal Chapters"
+            className="lg:hidden border-t border-[#093B32]/14 bg-[#FAF8F4] px-4 py-4 space-y-2"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {PROPOSAL_CHAPTERS.map((ch) => (
+                <a
+                  key={ch.id}
+                  href={`#${ch.id}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 min-h-[44px] text-sm font-semibold text-[#093B32] hover:bg-[#093B32]/8 transition-colors"
+                >
+                  <span className="font-mono text-xs text-[#7A522C]">{ch.number}</span>
+                  <span className="truncate">{ch.title}</span>
+                </a>
+              ))}
+            </div>
+            <div className="pt-3 border-t border-[#093B32]/12">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleDownloadPdf();
+                }}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#093B32]/25 bg-white px-3 py-2.5 min-h-[44px] text-xs font-semibold text-[#093B32] cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-[#7A522C]" />
+                <span>Download Full Proposal PDF</span>
+              </button>
+            </div>
+          </nav>
+        )}
+      </header>
+
+      {/* Main 8 Chapter Commercial Experience */}
+      <main>
+        {/* Chapters 01, 02, 03 */}
+        <ChaptersOneToThree
+          onOpenEmailModal={() => setEmailModalOpen(true)}
+          onDownloadPdf={handleDownloadPdf}
+        />
+
+        {/* CHAPTER 04: CORE GROWTH ARCHITECTURE (INTERACTIVE 3D SERVICE STACK) */}
+        <section
+          id={ch4.id}
+          aria-labelledby="heading-chapter-04"
+          className="scroll-mt-24 border-b border-[#093B32]/14 bg-[#FAF8F4]"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+            <div className="max-w-3xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7A522C]">
+                Chapter {ch4.number} · {ch4.title}
+              </p>
+              <h2
+                id="heading-chapter-04"
+                className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#093B32]"
+              >
+                Inspect How All 8 Core Services Connect Into One Footfall System
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-[#33433D]">
+                Orbit the interactive 3D coffee mug architecture or click any orbital station below
+                to inspect the exact leak it fixes, how Rex Media executes it, and how each layer
+                compounds into cafe footfall and revenue.
+              </p>
+            </div>
+
+            <div className="mt-8">
+              <ThreeBrewStage
+                services={CORE_SERVICES}
+                selectedServiceId={selectedServiceId}
+                onSelectService={setSelectedServiceId}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Chapters 05, 06, 07 */}
+        <ChaptersFiveToSeven />
+
+        {/* Chapter 08: Investment, Single Column Deliverables & Order Your Growth */}
+        <ChapterEightInvestment
+          onOpenEmailModal={() => setEmailModalOpen(true)}
+          onDownloadPdf={handleDownloadPdf}
+          pdfGenerating={pdfGenerating}
+        />
+      </main>
+
+      {/* Branded Dark Footer with Transparent Rex Media Logo */}
+      <footer
+        data-cursor-theme="dark"
+        className="bg-[#093B32] text-[#FAF8F4] border-t border-white/10 print:hidden"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <div className="md:col-span-5">
+              <img
+                src="./assets/brand/rex-media-logo-light.png"
+                alt="Rex Media"
+                className="h-10 w-auto object-contain"
+              />
+              <p className="mt-4 text-sm leading-relaxed text-[#FAF8F4]/80 max-w-md">
+                Commercial digital growth partner for {CLIENT_PROFILE.brandName} across{' '}
+                {CLIENT_PROFILE.cityRegion}. One senior team accountable for creative output, local
+                search trust, paid media efficiency, and real cafe revenue momentum.
+              </p>
+            </div>
+
+            <div className="md:col-span-4 space-y-2.5 text-sm">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FFCA28]">
+                Direct Agency Contact
+              </p>
+              <div className="flex flex-col gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setEmailModalOpen(true)}
+                  className="inline-flex items-center gap-2 text-left text-[#FAF8F4]/90 hover:text-[#FFCA28] transition-colors min-h-[40px] cursor-pointer"
+                >
+                  <Mail className="w-4 h-4 text-[#FFCA28] shrink-0" />
+                  <span>{REX_MEDIA_CONTACT.email}</span>
+                </button>
+                <a
+                  href={REX_MEDIA_CONTACT.phoneHref}
+                  className="inline-flex items-center gap-2 text-[#FAF8F4]/90 hover:text-[#FFCA28] transition-colors min-h-[40px]"
+                >
+                  <Phone className="w-4 h-4 text-[#FFCA28] shrink-0" />
+                  <span>{REX_MEDIA_CONTACT.phoneDisplay}</span>
+                </a>
+                <a
+                  href={footerWhatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-[#FAF8F4]/90 hover:text-[#FFCA28] transition-colors min-h-[40px]"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#FFCA28] shrink-0" />
+                  <span>WhatsApp Booking Desk</span>
+                </a>
+                <a
+                  href={REX_MEDIA_CONTACT.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-[#FAF8F4]/90 hover:text-[#FFCA28] transition-colors min-h-[40px]"
+                >
+                  <ExternalLink className="w-4 h-4 text-[#FFCA28] shrink-0" />
+                  <span>{REX_MEDIA_CONTACT.websiteLabel}</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="md:col-span-3 space-y-2.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FFCA28]">
+                Proposal Documents
+              </p>
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadPdf}
+                  disabled={pdfGenerating}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#FFCA28] px-4 py-2.5 min-h-[44px] text-xs font-bold text-[#121212] hover:bg-[#FFD54F] disabled:opacity-60 transition-colors cursor-pointer"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>
+                    {pdfGenerating
+                      ? 'Preparing PDF...'
+                      : pdfDownloaded
+                        ? 'Full Proposal PDF Saved'
+                        : 'Download Full Proposal PDF'}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-10 pt-6 border-t border-white/14 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#FAF8F4]/70">
+            <span>
+              Prepared exclusively for {CLIENT_PROFILE.brandName} · {CLIENT_PROFILE.proposalDate}
+            </span>
+            <span>{REX_MEDIA_CONTACT.agencyName} · Commercial Growth Proposals</span>
+          </div>
+        </div>
+      </footer>
+
+      {/* Interactive Modals */}
+      <EmailInquiryModal open={emailModalOpen} onClose={() => setEmailModalOpen(false)} />
+    </div>
+  );
+}
+
+export default App;
