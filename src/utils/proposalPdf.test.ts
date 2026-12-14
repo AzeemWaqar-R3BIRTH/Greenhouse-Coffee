@@ -26,7 +26,11 @@ test('buildProposalPdf embeds Rex Media PNG logo, 8 chapters, PKR 400,000 retain
     .join(' ')
     .replace(/\s+/g, ' ');
 
-  // Verify exact Chapter 08 required heading and PKR 400,000 retainer
+  // Verify exact Chapter 01 headline, Chapter 08 required heading, and PKR 400,000 retainer
+  assert.ok(
+    extractedText.includes('Turn Local Attention Into Packed Tables Across Maskan and Jauhar.'),
+    'Expected updated Chapter 01 headline in PDF text'
+  );
   assert.ok(
     extractedText.includes('YOUR COMPLETE GROWTH ENGINE. ONE CLEAR MONTHLY INVESTMENT.'),
     `Expected Chapter 08 headline in PDF text`

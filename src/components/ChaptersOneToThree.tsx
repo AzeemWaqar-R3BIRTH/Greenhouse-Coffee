@@ -20,7 +20,6 @@ import {
   PROPOSAL_CHAPTERS,
   URGENT_DELAY_COSTS,
 } from '../data/greenhouseData';
-import { formatPkr } from '../utils/contactLinks';
 
 interface ChaptersOneToThreeProps {
   onOpenEmailModal: () => void;
@@ -54,7 +53,7 @@ export function ChaptersOneToThree({
                 id="heading-chapter-01"
                 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#093B32] leading-[1.08]"
               >
-                Every Week You Wait Sends Ready Customers Straight to Competing Cafes.
+                Turn Local Attention Into Packed Tables Across Maskan and Jauhar.
               </h1>
 
               <p className="mt-5 text-base sm:text-lg leading-relaxed text-[#24322D]">
@@ -67,10 +66,10 @@ export function ChaptersOneToThree({
 
               <div className="mt-7 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
                 <a
-                  href="#chapter-08"
+                  href="#chapter-02"
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#093B32] px-5 py-3 min-h-[46px] text-sm font-semibold text-[#FAF8F4] hover:bg-[#0D4D41] transition-colors"
                 >
-                  <span>Review Investment &amp; Order Your Growth</span>
+                  <span>Explore the 8 Chapter Growth Plan</span>
                   <ArrowDownRight className="w-4 h-4" />
                 </a>
 
@@ -109,23 +108,16 @@ export function ChaptersOneToThree({
                 </span>
               </div>
 
-              <div className="mt-4 flex items-center justify-between gap-3 border-b border-white/15 pb-4">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E5C6A0]">
-                    Prepared Exclusively For
-                  </p>
-                  <p className="mt-1 font-display text-xl font-bold text-[#FAF8F4]">
-                    {CLIENT_PROFILE.brandName}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#FAF8F4]/78">{CLIENT_PROFILE.cityRegion}</p>
-                </div>
-                <div className="text-right shrink-0">
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-[#E5C6A0]">Retainer</p>
-                  <p className="mt-0.5 font-mono text-base font-bold text-[#FFCA28] tabular-nums">
-                    {formatPkr(CLIENT_PROFILE.confirmedMonthlyRetainerPkr)}
-                  </p>
-                  <p className="text-[11px] text-[#FAF8F4]/72">per month</p>
-                </div>
+              <div className="mt-4 border-b border-white/15 pb-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E5C6A0]">
+                  Prepared Exclusively For
+                </p>
+                <p className="mt-1 font-display text-xl font-bold text-[#FAF8F4]">
+                  {CLIENT_PROFILE.brandName}
+                </p>
+                <p className="mt-0.5 text-xs text-[#FAF8F4]/78">
+                  {CLIENT_PROFILE.industry} · {CLIENT_PROFILE.cityRegion}
+                </p>
               </div>
 
               <div className="mt-5 space-y-4">

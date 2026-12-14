@@ -16,7 +16,6 @@ import {
   unlockCafeAudio,
   type CafeAudioState,
 } from '../utils/cafeAudio';
-import { formatPkr } from '../utils/contactLinks';
 import {
   computePresetDefaultService,
   isServiceInPreset,
@@ -683,10 +682,6 @@ export function ThreeBrewStage({
               </span>
               <span aria-hidden="true">·</span>
               <span>{activeService.classification}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono text-[#FAF8F4]">
-                {formatPkr(activeService.monthlyPricePkr)} / month
-              </span>
             </div>
 
             <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-[#FAF8F4]">

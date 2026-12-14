@@ -293,12 +293,10 @@ export function buildProposalPdf(options: ProposalPdfOptions = {}): GeneratedPro
   setFill([15, 76, 65]);
   doc.roundedRect(MARGIN, 79, CONTENT_W, 15.5, 2.5, 2.5, 'F');
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.0);
+  doc.setFontSize(9.8);
   setInk(PALETTE.gold);
   doc.text(
-    toPdfText(
-      `CONFIRMED MONTHLY RETAINER: ${formatPkr(CLIENT_PROFILE.confirmedMonthlyRetainerPkr)} / MONTH`
-    ),
+    '8 CHAPTER DIGITAL GROWTH STRATEGY & EXECUTION PLAN',
     MARGIN + 5,
     86.2
   );
@@ -307,7 +305,7 @@ export function buildProposalPdf(options: ProposalPdfOptions = {}): GeneratedPro
   setInk(PALETTE.surface);
   doc.text(
     toPdfText(
-      'Includes all 8 core services across Maskan & Gulistan e Jauhar · Paid advertising spend explicitly separate'
+      'Full scope across Maskan & Gulistan e Jauhar · Monthly investment breakdown detailed in Chapter 08'
     ),
     MARGIN + 5,
     91.6
@@ -417,7 +415,7 @@ export function buildProposalPdf(options: ProposalPdfOptions = {}): GeneratedPro
   startNewPage('Chapter 01 · The Urgent Wake Up');
   drawChapterBanner(
     0,
-    'Every Week You Wait Sends Ready Customers Straight to Competing Cafes.',
+    'Turn Local Attention Into Packed Tables Across Maskan and Jauhar.',
     'The Greenhouse Coffee already owns spacious seating, laptop charging, ample parking, staffed security, and late hours across Maskan and Jauhar. Waiting another month compounds empty daytime tables, discount dependency, and missed event bookings.',
     true
   );
@@ -654,7 +652,7 @@ export function buildProposalPdf(options: ProposalPdfOptions = {}): GeneratedPro
 
     setInk(PALETTE.bronze);
     drawRightText(
-      `${svc.classification} · ${formatPkr(svc.monthlyPricePkr)} / mo`,
+      svc.classification,
       PAGE_W - MARGIN - 4.5,
       y + 5.0,
       7.9,
