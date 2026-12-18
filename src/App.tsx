@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import {
+  Calendar,
   Coffee,
   Download,
   ExternalLink,
@@ -14,6 +15,7 @@ import { ChapterEightInvestment } from './components/ChapterEightInvestment';
 import { ChaptersFiveToSeven } from './components/ChaptersFiveToSeven';
 import { ChaptersOneToThree } from './components/ChaptersOneToThree';
 import { CoffeeCupIntroPortal } from './components/CoffeeCupIntroPortal';
+import { ContentCalendarTab } from './components/ContentCalendarTab';
 import { DynamicCursor } from './components/DynamicCursor';
 import { EmailInquiryModal } from './components/ProposalModals';
 import { ThreeBrewStage } from './components/ThreeBrewStage';
@@ -45,7 +47,19 @@ function getInitialCupIntroOpen(): boolean {
   return !shouldBypassCupIntro(window.location.search, reduced);
 }
 
+type WorkspaceTab = 'proposal' | 'calendar';
+
+function getInitialWorkspaceTab(): WorkspaceTab {
+  if (typeof window === 'undefined') return 'proposal';
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('tab') === 'calendar' || window.location.hash === '#calendar-jan-2027') {
+    return 'calendar';
+  }
+  return 'proposal';
+}
+
 export function App() {
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(() => getInitialWorkspaceTab());
   const [selectedServiceId, setSelectedServiceId] = useState<ServiceId>('reels');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [emailModalOpen, setEmailModalOpen] = useState(false);
@@ -81,8 +95,35 @@ export function App() {
 
   const handleReplayCupIntro = useCallback(() => {
     setMobileMenuOpen(false);
+    setActiveTab('proposal');
     setCupIntroOpen(true);
   }, []);
+
+  const handleSelectTab = useCallback((nextTab: WorkspaceTab) => {
+    setMobileMenuOpen(false);
+    setActiveTab(nextTab);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleProposalChapterJump = useCallback(
+    (href: string) => {
+      setMobileMenuOpen(false);
+      if (activeTab !== 'proposal') {
+        setActiveTab('proposal');
+        if (typeof window !== 'undefined') {
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+              const target = document.querySelector(href);
+              target?.scrollIntoView({ behavior: 'smooth' });
+            });
+          });
+        }
+      }
+    },
+    [activeTab]
+  );
 
   // Execute PDF creation & download synchronously inside the click gesture so iOS/Android mobile browsers never block the file download
   const handleDownloadPdf = useCallback(() => {
@@ -115,6 +156,7 @@ export function App() {
           {/* Left Zone: Transparent Rex Media Logo + Client Identifier */}
           <a
             href="#chapter-01"
+            onClick={() => handleProposalChapterJump('#chapter-01')}
             className="flex items-center gap-3 min-w-0 min-h-[44px] shrink-0 focus:outline-none"
             aria-label="Rex Media Growth Proposal for The Greenhouse Coffee"
           >
@@ -141,6 +183,7 @@ export function App() {
               <a
                 key={link.href}
                 href={link.href}
+                onClick={() => handleProposalChapterJump(link.href)}
                 className="rounded-md px-3 py-2 min-h-[40px] inline-flex items-center text-xs font-semibold uppercase tracking-[0.12em] text-[#283B35] hover:bg-[#093B32]/8 hover:text-[#093B32] transition-colors whitespace-nowrap"
               >
                 {link.label}
@@ -192,7 +235,7 @@ export function App() {
                 <a
                   key={ch.id}
                   href={`#${ch.id}`}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => handleProposalChapterJump(`#${ch.id}`)}
                   className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 min-h-[44px] text-sm font-semibold text-[#093B32] hover:bg-[#093B32]/8 transition-colors"
                 >
                   <span className="font-mono text-xs text-[#7A522C]">{ch.number}</span>
@@ -200,7 +243,19 @@ export function App() {
                 </a>
               ))}
             </div>
-            <div className="pt-3 border-t border-[#093B32]/12">
+            <div className="pt-3 border-t border-[#093B32]/12 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleSelectTab(activeTab === 'calendar' ? 'proposal' : 'calendar')}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#093B32] px-3 py-2.5 min-h-[44px] text-xs font-semibold text-[#FAF8F4] cursor-pointer"
+              >
+                <Calendar className="w-3.5 h-3.5 text-[#FFCA28]" />
+                <span>
+                  {activeTab === 'calendar'
+                    ? 'Switch to Growth Proposal'
+                    : 'Open Jan 2027 Content Calendar'}
+                </span>
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -217,60 +272,115 @@ export function App() {
         )}
       </header>
 
-      {/* Main 8 Chapter Commercial Experience */}
-      <main>
-        {/* Chapters 01, 02, 03 */}
-        <ChaptersOneToThree
-          onOpenEmailModal={() => setEmailModalOpen(true)}
-          onDownloadPdf={handleDownloadPdf}
-        />
-
-        {/* CHAPTER 04: CORE GROWTH ARCHITECTURE (INTERACTIVE 3D SERVICE STACK) */}
-        <section
-          id={ch4.id}
-          aria-labelledby="heading-chapter-04"
-          className="scroll-mt-24 border-b border-[#093B32]/14 bg-[#FAF8F4]"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-            <div className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7A522C]">
-                Chapter {ch4.number} · {ch4.title}
-              </p>
-              <h2
-                id="heading-chapter-04"
-                className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#093B32]"
-              >
-                Inspect How All 8 Core Services Connect Into One Footfall System
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#33433D]">
-                Orbit the interactive 3D coffee mug architecture or click any orbital station below
-                to inspect the exact leak it fixes, how Rex Media executes it, and how each layer
-                compounds into cafe footfall and revenue.
-              </p>
-            </div>
-
-            <div className="mt-8">
-              <ThreeBrewStage
-                services={CORE_SERVICES}
-                selectedServiceId={selectedServiceId}
-                onSelectService={setSelectedServiceId}
-                soundEnabled={soundEnabled}
-                onSoundEnabledChange={setSoundEnabled}
-              />
-            </div>
+      {/* Dedicated Workspace Tab Switcher (Proposal vs Jan 2027 Content Calendar) */}
+      <div className="border-b border-[#093B32]/14 bg-[#FAF8F4] print:hidden">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Proposal Sections"
+            className="inline-flex w-full sm:w-auto items-center gap-1 rounded-xl border border-[#093B32]/16 bg-[#F2EFE9] p-1"
+          >
+            <button
+              id="tab-proposal"
+              role="tab"
+              type="button"
+              aria-selected={activeTab === 'proposal'}
+              aria-controls="panel-proposal"
+              onClick={() => handleSelectTab('proposal')}
+              className={`flex-1 sm:flex-initial rounded-lg px-4 py-2 min-h-[40px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                activeTab === 'proposal'
+                  ? 'bg-[#093B32] text-[#FAF8F4] shadow-xs'
+                  : 'text-[#283B35] hover:text-[#093B32]'
+              }`}
+            >
+              Growth Proposal
+            </button>
+            <button
+              id="tab-calendar"
+              role="tab"
+              type="button"
+              aria-selected={activeTab === 'calendar'}
+              aria-controls="panel-calendar"
+              onClick={() => handleSelectTab('calendar')}
+              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 min-h-[40px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                activeTab === 'calendar'
+                  ? 'bg-[#093B32] text-[#FAF8F4] shadow-xs'
+                  : 'text-[#283B35] hover:text-[#093B32]'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5 shrink-0" />
+              <span>Jan 2027 Content Calendar</span>
+            </button>
           </div>
-        </section>
 
-        {/* Chapters 05, 06, 07 */}
-        <ChaptersFiveToSeven />
+          <p className="hidden md:block text-xs text-[#4A5A54] whitespace-nowrap">
+            {activeTab === 'proposal'
+              ? '8 Chapter Commercial Growth Strategy · Maskan & Jauhar'
+              : 'Jan 01 to Jan 31, 2027 · Click any date for reel description'}
+          </p>
+        </div>
+      </div>
 
-        {/* Chapter 08: Investment, Single Column Deliverables & Order Your Growth */}
-        <ChapterEightInvestment
-          onOpenEmailModal={() => setEmailModalOpen(true)}
-          onDownloadPdf={handleDownloadPdf}
-          pdfGenerating={pdfGenerating}
-        />
-      </main>
+      {/* Main Content Area: Switched Cleanly Between 8 Chapter Proposal & Jan 2027 Calendar */}
+      {activeTab === 'calendar' ? (
+        <main id="panel-calendar" role="tabpanel" aria-labelledby="tab-calendar">
+          <ContentCalendarTab onBackToProposal={() => handleSelectTab('proposal')} />
+        </main>
+      ) : (
+        <main id="panel-proposal" role="tabpanel" aria-labelledby="tab-proposal">
+          {/* Chapters 01, 02, 03 */}
+          <ChaptersOneToThree
+            onOpenEmailModal={() => setEmailModalOpen(true)}
+            onDownloadPdf={handleDownloadPdf}
+          />
+
+          {/* CHAPTER 04: CORE GROWTH ARCHITECTURE (INTERACTIVE 3D SERVICE STACK) */}
+          <section
+            id={ch4.id}
+            aria-labelledby="heading-chapter-04"
+            className="scroll-mt-24 border-b border-[#093B32]/14 bg-[#FAF8F4]"
+          >
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+              <div className="max-w-3xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7A522C]">
+                  Chapter {ch4.number} · {ch4.title}
+                </p>
+                <h2
+                  id="heading-chapter-04"
+                  className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#093B32]"
+                >
+                  Inspect How All 8 Core Services Connect Into One Footfall System
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-[#33433D]">
+                  Orbit the interactive 3D coffee mug architecture or click any orbital station below
+                  to inspect the exact leak it fixes, how Rex Media executes it, and how each layer
+                  compounds into cafe footfall and revenue.
+                </p>
+              </div>
+
+              <div className="mt-8">
+                <ThreeBrewStage
+                  services={CORE_SERVICES}
+                  selectedServiceId={selectedServiceId}
+                  onSelectService={setSelectedServiceId}
+                  soundEnabled={soundEnabled}
+                  onSoundEnabledChange={setSoundEnabled}
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Chapters 05, 06, 07 */}
+          <ChaptersFiveToSeven />
+
+          {/* Chapter 08: Investment, Single Column Deliverables & Order Your Growth */}
+          <ChapterEightInvestment
+            onOpenEmailModal={() => setEmailModalOpen(true)}
+            onDownloadPdf={handleDownloadPdf}
+            pdfGenerating={pdfGenerating}
+          />
+        </main>
+      )}
 
       {/* Branded Dark Footer with Transparent Rex Media Logo */}
       <footer
@@ -351,6 +461,18 @@ export function App() {
                       : pdfDownloaded
                         ? 'Full Proposal PDF Saved'
                         : 'Download Full Proposal PDF'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectTab(activeTab === 'calendar' ? 'proposal' : 'calendar')}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/8 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-[#FAF8F4] hover:bg-white/16 transition-colors cursor-pointer"
+                >
+                  <Calendar className="w-4 h-4 text-[#FFCA28]" />
+                  <span>
+                    {activeTab === 'calendar'
+                      ? 'View 8 Chapter Proposal'
+                      : 'Jan 2027 Content Calendar'}
                   </span>
                 </button>
                 <button
