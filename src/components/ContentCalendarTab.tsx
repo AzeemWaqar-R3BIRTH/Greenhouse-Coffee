@@ -32,8 +32,6 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
   const [formatFilter, setFormatFilter] = useState<CalendarFormatFilter>('all');
   const [selectedDay, setSelectedDay] = useState<CalendarDayEntry | null>(null);
 
-  const totalCounts = useMemo(() => summarizeCalendarCounts(CAMPAIGN_CALENDAR_DAYS), []);
-
   const activeMonthMeta = useMemo(
     () => CALENDAR_MONTHS.find((m) => m.id === activeMonthId) ?? CALENDAR_MONTHS[0],
     [activeMonthId]
@@ -166,46 +164,6 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
           <div className="text-xs text-[#33433D]">
             <span className="font-semibold text-[#093B32]">{activeMonthMeta.fullLabel}:</span>{' '}
             <span>{activeMonthMeta.themeNote}</span>
-          </div>
-        </div>
-
-        {/* Clean Unboxed Campaign Summary Strip */}
-        <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-          <div className="rounded-xl border border-[#093B32]/16 bg-[#FAF8F4] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A522C]">
-              Brand Reels
-            </p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#093B32] tabular-nums">
-              {monthCounts.reels}
-              <span className="ml-1.5 font-mono text-xs font-medium text-[#4A5A54]">
-                / {totalCounts.reels} total
-              </span>
-            </p>
-            <p className="mt-0.5 text-xs text-[#4A5A54]">Comedy, cinema, craft &amp; location</p>
-          </div>
-          <div className="rounded-xl border border-[#093B32]/16 bg-[#FAF8F4] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A522C]">
-              Static Posts
-            </p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#093B32] tabular-nums">
-              {monthCounts.statics}
-              <span className="ml-1.5 font-mono text-xs font-medium text-[#4A5A54]">
-                / {totalCounts.statics} total
-              </span>
-            </p>
-            <p className="mt-0.5 text-xs text-[#4A5A54]">Offers, menus &amp; seasonal posts</p>
-          </div>
-          <div className="col-span-2 sm:col-span-1 rounded-xl border border-[#093B32]/16 bg-[#FAF8F4] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A522C]">
-              Paid Ad Campaigns
-            </p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#093B32] tabular-nums">
-              {monthCounts.campaigns}
-              <span className="ml-1.5 font-mono text-xs font-medium text-[#4A5A54]">
-                / {totalCounts.campaigns} total
-              </span>
-            </p>
-            <p className="mt-0.5 text-xs text-[#4A5A54]">Ramadan, Eid, Jamming &amp; campus</p>
           </div>
         </div>
 
