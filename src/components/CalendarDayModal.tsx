@@ -60,55 +60,84 @@ export function CalendarDayModal({
       `Branch Focus: ${selectedDay.branchFocus}`,
       `Audience: ${selectedDay.audienceSegment}`,
       `Publish Window: ${selectedDay.postTime} PKT`,
-      '',
-      `Opening Hook: ${selectedDay.hook}`,
-      `Creative Concept: ${selectedDay.reelDescription}`,
     ];
 
-    if (selectedDay.productionScript) {
-      const ps = selectedDay.productionScript;
-      baseLines.push(
-        '',
-        ps.heading,
-        ...ps.beats.map(
-          (b) =>
-            `[${b.time}] Visual: ${b.visualAndShoot} | Audio/VO: ${b.audioAndVo} | Text: ${b.onScreenText}`
-        ),
-        '',
-        ps.textOptionsHeading,
-        ...ps.textOptions.map(
-          (opt) => `${opt.label} | Opening: ${opt.opening} | Closing: ${opt.closing}`
-        ),
-        '',
-        ps.voAlternativesHeading,
-        ...ps.voAlternatives.map((line, i) => `${i + 1}. ${line}`),
-        '',
-        ps.proTipsHeading,
-        ...ps.proTips.map((tip) => `${tip.title}: ${tip.detail}`)
-      );
+    if (selectedDay.isSavedReference) {
+      baseLines.push('', `Reference Execution: ${selectedDay.reelDescription}`);
+      if (selectedDay.locationIntegration) {
+        baseLines.push(`Location Integration: ${selectedDay.locationIntegration}`);
+      }
+      if (selectedDay.strategicNote) {
+        baseLines.push(`Execution Note: ${selectedDay.strategicNote}`);
+      }
     } else {
       baseLines.push(
         '',
-        'Execution Plan:',
-        ...selectedDay.shotList.map((shot, idx) => `${idx + 1}. ${shot}`)
+        `Opening Hook: ${selectedDay.hook}`,
+        `Creative Concept: ${selectedDay.reelDescription}`
       );
-    }
 
-    baseLines.push(
-      '',
-      'Marketing Benefits:',
-      ...selectedDay.marketingBenefits.map((benefit, idx) => `${idx + 1}. ${benefit}`),
-      '',
-      `CTA: ${selectedDay.captionAngle}`,
-      `Location Integration: ${selectedDay.locationIntegration}`,
-      `Audio & Pacing Cue: ${selectedDay.audioCue}`
-    );
+      if (selectedDay.productionScript) {
+        const ps = selectedDay.productionScript;
+        baseLines.push(
+          '',
+          ps.heading,
+          ...ps.beats.map(
+            (b) =>
+              `[${b.time}] Visual: ${b.visualAndShoot} | Audio/VO: ${b.audioAndVo} | Text: ${b.onScreenText}`
+          ),
+          '',
+          ps.textOptionsHeading,
+          ...ps.textOptions.map(
+            (opt) => `${opt.label} | Opening: ${opt.opening} | Closing: ${opt.closing}`
+          ),
+          '',
+          ps.voAlternativesHeading,
+          ...ps.voAlternatives.map((line, i) => `${i + 1}. ${line}`),
+          '',
+          ps.proTipsHeading,
+          ...ps.proTips.map((tip) => `${tip.title}: ${tip.detail}`)
+        );
+      } else if (selectedDay.shotList.length > 0) {
+        baseLines.push(
+          '',
+          'Execution Plan:',
+          ...selectedDay.shotList.map((shot, idx) => `${idx + 1}. ${shot}`)
+        );
+      }
 
-    if (selectedDay.strategicNote) {
-      baseLines.push('', `Strategic Note: ${selectedDay.strategicNote}`);
-    }
-    if (selectedDay.paidRecommendation) {
-      baseLines.push('', `Paid Campaign Recommendation: ${selectedDay.paidRecommendation}`);
+      if (selectedDay.keyPoints && selectedDay.keyPoints.length > 0) {
+        baseLines.push(
+          '',
+          `${selectedDay.keyPointsHeading ?? 'Key Points'}:`,
+          ...selectedDay.keyPoints.map((pt, idx) => `${idx + 1}. ${pt}`)
+        );
+      }
+
+      if (selectedDay.marketingBenefits.length > 0) {
+        baseLines.push(
+          '',
+          'Marketing Benefits:',
+          ...selectedDay.marketingBenefits.map((benefit, idx) => `${idx + 1}. ${benefit}`)
+        );
+      }
+
+      if (selectedDay.captionAngle) {
+        baseLines.push('', `CTA: ${selectedDay.captionAngle}`);
+      }
+      if (selectedDay.locationIntegration) {
+        baseLines.push(`Location Integration: ${selectedDay.locationIntegration}`);
+      }
+      if (selectedDay.audioCue) {
+        baseLines.push(`Audio & Pacing Cue: ${selectedDay.audioCue}`);
+      }
+
+      if (selectedDay.strategicNote) {
+        baseLines.push('', `Execution Note: ${selectedDay.strategicNote}`);
+      }
+      if (selectedDay.paidRecommendation) {
+        baseLines.push('', `Paid Advertising Recommendation: ${selectedDay.paidRecommendation}`);
+      }
     }
 
     const briefText = baseLines.join('\n');
@@ -225,273 +254,338 @@ export function CalendarDayModal({
             </div>
           </div>
 
-          {/* Opening Hook */}
-          <div className="rounded-xl border border-[#7A522C]/24 bg-[#FBF6EE] p-4">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A522C]">
-              Opening Hook
-            </p>
-            <p className="mt-1.5 font-display text-base sm:text-lg font-bold text-[#093B32] leading-snug">
-              &ldquo;{selectedDay.hook}&rdquo;
-            </p>
-          </div>
-
-          {/* Creative Concept */}
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
-              Creative Concept &amp; Direction
-            </p>
-            <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#24322D]">
-              {selectedDay.reelDescription}
-            </p>
-          </div>
-
-          {/* Full Production Script (Jan 1) OR Step by Step Execution */}
-          {selectedDay.productionScript ? (
-            <div className="space-y-6" data-testid="production-script-section">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
-                  {selectedDay.productionScript.heading}
+          {selectedDay.isSavedReference ? (
+            <div
+              data-testid="saved-reference-notice"
+              className="space-y-4"
+            >
+              <div className="rounded-xl border border-[#7A522C]/28 bg-[#FBF6EE] p-5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A522C]">
+                  Saved Instagram Reference
                 </p>
-
-                {/* Desktop 4 Column Table */}
-                <div className="hidden md:block mt-3 overflow-hidden rounded-xl border border-[#093B32]/16 bg-white">
-                  <table className="w-full border-collapse text-left text-xs">
-                    <thead>
-                      <tr className="bg-[#093B32] text-[#FAF8F4]">
-                        <th className="py-2.5 px-3 font-semibold uppercase tracking-[0.1em] w-[13%]">
-                          Time
-                        </th>
-                        <th className="py-2.5 px-3 font-semibold uppercase tracking-[0.1em] w-[36%]">
-                          Visual &amp; Shoot
-                        </th>
-                        <th className="py-2.5 px-3 font-semibold uppercase tracking-[0.1em] w-[28%]">
-                          Audio / SFX &amp; VO
-                        </th>
-                        <th className="py-2.5 px-3 font-semibold uppercase tracking-[0.1em] w-[23%]">
-                          On Screen Text
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#093B32]/12">
-                      {selectedDay.productionScript.beats.map((beat, idx) => (
-                        <tr
-                          key={beat.time}
-                          className={idx % 2 === 0 ? 'bg-white' : 'bg-[#F7F5F0]'}
-                        >
-                          <td className="py-3 px-3 align-top font-mono font-bold text-[#7A522C] tabular-nums whitespace-nowrap">
-                            {beat.time}
-                          </td>
-                          <td className="py-3 px-3 align-top leading-relaxed text-[#1E2C27]">
-                            {beat.visualAndShoot}
-                          </td>
-                          <td className="py-3 px-3 align-top leading-relaxed text-[#33433D]">
-                            {beat.audioAndVo}
-                          </td>
-                          <td className="py-3 px-3 align-top font-semibold leading-snug text-[#093B32]">
-                            {beat.onScreenText}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Mobile Stacked Beat Cards */}
-                <div className="md:hidden mt-3 space-y-2.5">
-                  {selectedDay.productionScript.beats.map((beat) => (
-                    <div
-                      key={beat.time}
-                      className="rounded-xl border border-[#093B32]/16 bg-white p-3.5 space-y-2 text-xs"
-                    >
-                      <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#093B32]/10">
-                        <span className="font-mono font-bold text-[#7A522C] tabular-nums">
-                          {beat.time}
-                        </span>
-                        <span className="font-semibold text-[#093B32] text-right">
-                          {beat.onScreenText}
-                        </span>
-                      </div>
-                      <p className="leading-relaxed text-[#1E2C27]">
-                        <span className="font-semibold text-[#093B32]">Visual: </span>
-                        {beat.visualAndShoot}
-                      </p>
-                      <p className="leading-relaxed text-[#33433D]">
-                        <span className="font-semibold text-[#7A522C]">Audio / VO: </span>
-                        {beat.audioAndVo}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Black Screen & 2027 On Screen Text Options */}
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
-                  {selectedDay.productionScript.textOptionsHeading}
+                <p className="mt-2 font-display text-lg font-bold text-[#093B32] leading-snug">
+                  {selectedDay.reelDescription}
                 </p>
-                <div className="mt-2.5 grid grid-cols-1 md:grid-cols-3 gap-3">
-                  {selectedDay.productionScript.textOptions.map((opt) => (
-                    <div
-                      key={opt.label}
-                      className="rounded-xl border border-[#093B32]/16 bg-[#F2EFE9] p-3.5 space-y-2 text-xs"
-                    >
-                      <p className="font-bold text-[#7A522C]">{opt.label}</p>
-                      <p className="leading-relaxed text-[#24322D]">
-                        <span className="font-semibold text-[#093B32]">Opening: </span>
-                        {opt.opening}
-                      </p>
-                      <p className="leading-relaxed text-[#24322D]">
-                        <span className="font-semibold text-[#093B32]">Closing: </span>
-                        {opt.closing}
-                      </p>
-                    </div>
-                  ))}
+              </div>
+              {selectedDay.locationIntegration && (
+                <div className="rounded-xl border border-[#093B32]/14 bg-white p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A522C] flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>Location Integration</span>
+                  </p>
+                  <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#33433D]">
+                    {selectedDay.locationIntegration}
+                  </p>
                 </div>
-              </div>
-
-              {/* Blackout Transition VO Line Alternatives */}
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
-                  {selectedDay.productionScript.voAlternativesHeading}
-                </p>
-                <ul className="mt-2.5 space-y-2">
-                  {selectedDay.productionScript.voAlternatives.map((line, idx) => (
-                    <li
-                      key={line}
-                      className="flex items-start gap-2.5 rounded-lg border border-[#093B32]/12 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-[#1E2C27]"
-                    >
-                      <span className="font-mono text-xs font-bold text-[#7A522C] tabular-nums mt-0.5">
-                        0{idx + 1}
-                      </span>
-                      <span className="leading-relaxed">{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Grid Match Cut & Audio Pro Tips */}
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
-                  {selectedDay.productionScript.proTipsHeading}
-                </p>
-                <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {selectedDay.productionScript.proTips.map((tip, idx) => (
-                    <div
-                      key={tip.title}
-                      className="rounded-xl border border-[#7A522C]/22 bg-[#FBF6EE] p-3.5 text-xs"
-                    >
-                      <p className="font-bold text-[#093B32]">
-                        0{idx + 1}. {tip.title}
-                      </p>
-                      <p className="mt-1.5 leading-relaxed text-[#33433D]">{tip.detail}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              )}
             </div>
           ) : (
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
-                Execution Plan
-              </p>
-              <ol className="mt-2.5 space-y-2">
-                {selectedDay.shotList.map((shot, idx) => (
-                  <li
-                    key={shot}
-                    className="flex items-start gap-3 rounded-lg border border-[#093B32]/12 bg-[#F2EFE9] px-3.5 py-2.5 text-sm text-[#24322D]"
-                  >
-                    <span className="font-mono text-xs font-bold text-[#7A522C] tabular-nums mt-0.5">
-                      0{idx + 1}
-                    </span>
-                    <span className="leading-relaxed">{shot}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
+            <>
+              {/* Opening Hook */}
+              {selectedDay.hook && (
+                <div className="rounded-xl border border-[#7A522C]/24 bg-[#FBF6EE] p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A522C]">
+                    Opening Hook
+                  </p>
+                  <p className="mt-1.5 font-display text-base sm:text-lg font-bold text-[#093B32] leading-snug">
+                    &ldquo;{selectedDay.hook}&rdquo;
+                  </p>
+                </div>
+              )}
 
-          {/* Marketing Benefits */}
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
-              Marketing Benefits
-            </p>
-            <ul className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {selectedDay.marketingBenefits.map((benefit) => (
-                <li
-                  key={benefit}
-                  className="rounded-lg border border-[#093B32]/12 bg-white px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed text-[#24322D]"
-                >
-                  {benefit}
-                </li>
-              ))}
-            </ul>
-          </div>
+              {/* Creative Concept */}
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
+                  Creative Concept &amp; Direction
+                </p>
+                <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#24322D]">
+                  {selectedDay.reelDescription}
+                </p>
+              </div>
 
-          {/* CTA & Location Integration */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="rounded-xl border border-[#093B32]/14 bg-white p-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
-                Call to Action (CTA)
-              </p>
-              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#33433D]">
-                {selectedDay.captionAngle}
-              </p>
-            </div>
+              {/* Full Production Script (Jan 1) OR Step by Step Execution */}
+              {selectedDay.productionScript ? (
+                <div className="space-y-6" data-testid="production-script-section">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
+                      {selectedDay.productionScript.heading}
+                    </p>
 
-            <div className="rounded-xl border border-[#093B32]/14 bg-white p-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A522C] flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5" />
-                <span>Location Integration</span>
-              </p>
-              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#33433D]">
-                {selectedDay.locationIntegration}
-              </p>
-            </div>
-          </div>
+                    {/* Desktop 4 Column Table */}
+                    <div className="hidden md:block mt-3 overflow-hidden rounded-xl border border-[#093B32]/16 bg-white">
+                      <table className="w-full border-collapse text-left text-xs">
+                        <thead>
+                          <tr className="bg-[#093B32] text-[#FAF8F4]">
+                            <th className="py-2.5 px-3 font-semibold uppercase tracking-[0.1em] w-[13%]">
+                              Time
+                            </th>
+                            <th className="py-2.5 px-3 font-semibold uppercase tracking-[0.1em] w-[36%]">
+                              Visual &amp; Shoot
+                            </th>
+                            <th className="py-2.5 px-3 font-semibold uppercase tracking-[0.1em] w-[28%]">
+                              Audio / SFX &amp; VO
+                            </th>
+                            <th className="py-2.5 px-3 font-semibold uppercase tracking-[0.1em] w-[23%]">
+                              On Screen Text
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#093B32]/12">
+                          {selectedDay.productionScript.beats.map((beat, idx) => (
+                            <tr
+                              key={beat.time}
+                              className={idx % 2 === 0 ? 'bg-white' : 'bg-[#F7F5F0]'}
+                            >
+                              <td className="py-3 px-3 align-top font-mono font-bold text-[#7A522C] tabular-nums whitespace-nowrap">
+                                {beat.time}
+                              </td>
+                              <td className="py-3 px-3 align-top leading-relaxed text-[#1E2C27]">
+                                {beat.visualAndShoot}
+                              </td>
+                              <td className="py-3 px-3 align-top leading-relaxed text-[#33433D]">
+                                {beat.audioAndVo}
+                              </td>
+                              <td className="py-3 px-3 align-top font-semibold leading-snug text-[#093B32]">
+                                {beat.onScreenText}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
 
-          {/* Audio Cue */}
-          <div className="rounded-xl border border-[#093B32]/14 bg-[#F2EFE9] p-4">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A522C] flex items-center gap-1.5">
-              <Volume2 className="w-3.5 h-3.5" />
-              <span>Audio &amp; Pacing Cue</span>
-            </p>
-            <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#33433D]">
-              {selectedDay.audioCue}
-            </p>
-          </div>
+                    {/* Mobile Stacked Beat Cards */}
+                    <div className="md:hidden mt-3 space-y-2.5">
+                      {selectedDay.productionScript.beats.map((beat) => (
+                        <div
+                          key={beat.time}
+                          className="rounded-xl border border-[#093B32]/16 bg-white p-3.5 space-y-2 text-xs"
+                        >
+                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#093B32]/10">
+                            <span className="font-mono font-bold text-[#7A522C] tabular-nums">
+                              {beat.time}
+                            </span>
+                            <span className="font-semibold text-[#093B32] text-right">
+                              {beat.onScreenText}
+                            </span>
+                          </div>
+                          <p className="leading-relaxed text-[#1E2C27]">
+                            <span className="font-semibold text-[#093B32]">Visual: </span>
+                            {beat.visualAndShoot}
+                          </p>
+                          <p className="leading-relaxed text-[#33433D]">
+                            <span className="font-semibold text-[#7A522C]">Audio / VO: </span>
+                            {beat.audioAndVo}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
 
-          {/* Strategic & Paid Media Notes (when present) */}
-          {(selectedDay.strategicNote || selectedDay.paidRecommendation) && (
-            <div className="space-y-3">
-              {selectedDay.strategicNote && (
-                <div
-                  data-testid="modal-strategic-note"
-                  className="rounded-xl border border-[#7A522C]/28 bg-[#FBF6EE] p-4"
-                >
+                  {/* Black Screen & 2027 On Screen Text Options */}
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
+                      {selectedDay.productionScript.textOptionsHeading}
+                    </p>
+                    <div className="mt-2.5 grid grid-cols-1 md:grid-cols-3 gap-3">
+                      {selectedDay.productionScript.textOptions.map((opt) => (
+                        <div
+                          key={opt.label}
+                          className="rounded-xl border border-[#093B32]/16 bg-[#F2EFE9] p-3.5 space-y-2 text-xs"
+                        >
+                          <p className="font-bold text-[#7A522C]">{opt.label}</p>
+                          <p className="leading-relaxed text-[#24322D]">
+                            <span className="font-semibold text-[#093B32]">Opening: </span>
+                            {opt.opening}
+                          </p>
+                          <p className="leading-relaxed text-[#24322D]">
+                            <span className="font-semibold text-[#093B32]">Closing: </span>
+                            {opt.closing}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Blackout Transition VO Line Alternatives */}
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
+                      {selectedDay.productionScript.voAlternativesHeading}
+                    </p>
+                    <ul className="mt-2.5 space-y-2">
+                      {selectedDay.productionScript.voAlternatives.map((line, idx) => (
+                        <li
+                          key={line}
+                          className="flex items-start gap-2.5 rounded-lg border border-[#093B32]/12 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-[#1E2C27]"
+                        >
+                          <span className="font-mono text-xs font-bold text-[#7A522C] tabular-nums mt-0.5">
+                            0{idx + 1}
+                          </span>
+                          <span className="leading-relaxed">{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Grid Match Cut & Audio Pro Tips */}
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
+                      {selectedDay.productionScript.proTipsHeading}
+                    </p>
+                    <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {selectedDay.productionScript.proTips.map((tip, idx) => (
+                        <div
+                          key={tip.title}
+                          className="rounded-xl border border-[#7A522C]/22 bg-[#FBF6EE] p-3.5 text-xs"
+                        >
+                          <p className="font-bold text-[#093B32]">
+                            0{idx + 1}. {tip.title}
+                          </p>
+                          <p className="mt-1.5 leading-relaxed text-[#33433D]">{tip.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                selectedDay.shotList.length > 0 && (
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
+                      Execution Plan
+                    </p>
+                    <ol className="mt-2.5 space-y-2">
+                      {selectedDay.shotList.map((shot, idx) => (
+                        <li
+                          key={shot}
+                          className="flex items-start gap-3 rounded-lg border border-[#093B32]/12 bg-[#F2EFE9] px-3.5 py-2.5 text-sm text-[#24322D]"
+                        >
+                          <span className="font-mono text-xs font-bold text-[#7A522C] tabular-nums mt-0.5">
+                            0{idx + 1}
+                          </span>
+                          <span className="leading-relaxed">{shot}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )
+              )}
+
+              {/* Optional Key Points / Five Reasons */}
+              {selectedDay.keyPoints && selectedDay.keyPoints.length > 0 && (
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A522C]">
+                    {selectedDay.keyPointsHeading ?? 'Five Key Points'}
+                  </p>
+                  <ul className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {selectedDay.keyPoints.map((pt, idx) => (
+                      <li
+                        key={pt}
+                        className="flex items-start gap-2.5 rounded-lg border border-[#7A522C]/18 bg-[#FBF6EE] px-3.5 py-2.5 text-xs sm:text-sm text-[#24322D]"
+                      >
+                        <span className="font-mono text-xs font-bold text-[#7A522C] tabular-nums mt-0.5">
+                          0{idx + 1}
+                        </span>
+                        <span className="leading-relaxed">{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Marketing Benefits */}
+              {selectedDay.marketingBenefits.length > 0 && (
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
+                    Marketing Benefits
+                  </p>
+                  <ul className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {selectedDay.marketingBenefits.map((benefit) => (
+                      <li
+                        key={benefit}
+                        className="rounded-lg border border-[#093B32]/12 bg-white px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed text-[#24322D]"
+                      >
+                        {benefit}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* CTA & Location Integration */}
+              {(selectedDay.captionAngle || selectedDay.locationIntegration) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {selectedDay.captionAngle && (
+                    <div className="rounded-xl border border-[#093B32]/14 bg-white p-4">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32]">
+                        Call to Action (CTA)
+                      </p>
+                      <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#33433D]">
+                        {selectedDay.captionAngle}
+                      </p>
+                    </div>
+                  )}
+
+                  {selectedDay.locationIntegration && (
+                    <div className="rounded-xl border border-[#093B32]/14 bg-white p-4">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A522C] flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5" />
+                        <span>Location Integration</span>
+                      </p>
+                      <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#33433D]">
+                        {selectedDay.locationIntegration}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Audio Cue */}
+              {selectedDay.audioCue && (
+                <div className="rounded-xl border border-[#093B32]/14 bg-[#F2EFE9] p-4">
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A522C] flex items-center gap-1.5">
-                    <Info className="w-3.5 h-3.5" />
-                    <span>Strategic Execution Note</span>
+                    <Volume2 className="w-3.5 h-3.5" />
+                    <span>Audio &amp; Pacing Cue</span>
                   </p>
-                  <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#24322D]">
-                    {selectedDay.strategicNote}
-                  </p>
-                </div>
-              )}
-              {selectedDay.paidRecommendation && (
-                <div
-                  data-testid="modal-paid-note"
-                  className="rounded-xl border border-[#093B32]/26 bg-[#EDF3F0] p-4"
-                >
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32] flex items-center gap-1.5">
-                    <Megaphone className="w-3.5 h-3.5" />
-                    <span>Paid Campaign Recommendation</span>
-                  </p>
-                  <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#1E2C27]">
-                    {selectedDay.paidRecommendation}
+                  <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#33433D]">
+                    {selectedDay.audioCue}
                   </p>
                 </div>
               )}
-            </div>
+
+              {/* Strategic & Paid Media Notes (when present) */}
+              {(selectedDay.strategicNote || selectedDay.paidRecommendation) && (
+                <div className="space-y-3">
+                  {selectedDay.strategicNote && (
+                    <div
+                      data-testid="modal-strategic-note"
+                      className="rounded-xl border border-[#7A522C]/28 bg-[#FBF6EE] p-4"
+                    >
+                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A522C] flex items-center gap-1.5">
+                        <Info className="w-3.5 h-3.5" />
+                        <span>Execution Note</span>
+                      </p>
+                      <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#24322D]">
+                        {selectedDay.strategicNote}
+                      </p>
+                    </div>
+                  )}
+                  {selectedDay.paidRecommendation && (
+                    <div
+                      data-testid="modal-paid-note"
+                      className="rounded-xl border border-[#093B32]/26 bg-[#EDF3F0] p-4"
+                    >
+                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#093B32] flex items-center gap-1.5">
+                        <Megaphone className="w-3.5 h-3.5" />
+                        <span>Paid Advertising Recommendation</span>
+                      </p>
+                      <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#1E2C27]">
+                        {selectedDay.paidRecommendation}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </div>
 

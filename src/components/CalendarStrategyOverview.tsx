@@ -99,7 +99,7 @@ export function CalendarStrategyOverview() {
             Location Integration Protocol
           </h3>
           <p className="mt-1.5 text-xs text-[#4A5A54]">
-            Primary references: Maskan, Gulshan e Iqbal &amp; DSH 24/7, Gulistan e Jauhar.
+            Primary references: Maskan (Gulshan e Iqbal, Karachi) &amp; Darul Sehat Hospital Outlet (Gulistan e Jauhar, Karachi).
           </p>
           <div className="mt-4 overflow-hidden rounded-xl border border-[#093B32]/12 bg-white">
             <table className="w-full border-collapse text-left text-xs">

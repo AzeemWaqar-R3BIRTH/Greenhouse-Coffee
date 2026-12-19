@@ -70,6 +70,9 @@ export interface CalendarDayEntry {
   postTime: string;
   strategicNote?: string;
   paidRecommendation?: string;
+  isSavedReference?: boolean;
+  keyPointsHeading?: string;
+  keyPoints?: readonly string[];
   productionScript?: ReelProductionScript;
 }
 

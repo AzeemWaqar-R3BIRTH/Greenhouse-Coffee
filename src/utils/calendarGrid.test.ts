@@ -19,7 +19,7 @@ import {
   summarizeCalendarCounts,
 } from './calendarGrid';
 
-const HYPHEN_OR_DASH_RE = /[-–—]/;
+const FORBIDDEN_PUNCTUATION_RE = /[-_–—]/;
 
 test('4-month calendar covers exact 97 consecutive days from Dec 25, 2026 to Mar 31, 2027 with aligned UTC weekdays', () => {
   assert.equal(CAMPAIGN_CALENDAR_DAYS.length, 97);
@@ -57,7 +57,7 @@ test('4-month calendar covers exact 97 consecutive days from Dec 25, 2026 to Mar
   assert.equal(getDaysForMonth(CAMPAIGN_CALENDAR_DAYS, '2027-03').length, 31);
 });
 
-test('All requested Dec 2026 through Mar 2027 campaign concepts and preserved Roman Urdu lines exist on exact dates', () => {
+test('All amended Dec 2026 through Mar 2027 concepts, Saved Instagram References, and Roman Urdu lines exist on exact dates', () => {
   const counts = summarizeCalendarCounts(CAMPAIGN_CALENDAR_DAYS);
   assert.equal(counts.totalDays, 97);
   assert.equal(counts.reels + counts.statics + counts.campaigns + counts.collabs, 97);
@@ -67,16 +67,39 @@ test('All requested Dec 2026 through Mar 2027 campaign concepts and preserved Ro
 
   const byIso = new Map(CAMPAIGN_CALENDAR_DAYS.map((d) => [d.isoDate, d]));
 
+  // Saved Instagram Reference slots (11 dates)
+  const savedReferenceDates = [
+    '2027-01-03',
+    '2027-01-07',
+    '2027-01-09',
+    '2027-01-13',
+    '2027-01-17',
+    '2027-02-16',
+    '2027-02-19',
+    '2027-02-26',
+    '2027-03-07',
+    '2027-03-13',
+    '2027-03-20',
+  ];
+  for (const iso of savedReferenceDates) {
+    const entry = byIso.get(iso);
+    assert.equal(entry?.isSavedReference, true, `${iso} must be marked as Saved Instagram Reference`);
+    assert.equal(entry?.categoryTag, 'Saved Instagram Reference');
+    assert.ok(entry?.reelDescription.includes('Follow the saved Instagram reference.'));
+  }
+  assert.ok(byIso.get('2027-01-13')?.reelDescription.includes("Retain the original reference's location guidance."));
+
   // December 2026
-  assert.ok(byIso.get('2026-12-25')?.title.includes('Apple Pay'));
+  assert.equal(byIso.get('2026-12-25')?.title, 'How Would You Like to Pay?');
   assert.equal(byIso.get('2026-12-26')?.title, 'This and My Homies');
+  assert.equal(byIso.get('2026-12-28')?.title, "We're Professionals!");
   assert.ok(
-    byIso.get('2026-12-28')?.reelDescription.includes('ap itni bari branch kese manage kerlete hain?')
+    byIso.get('2026-12-28')?.reelDescription.includes('Ap itni bari branch kaise manage kar lete hain?')
   );
-  assert.ok(byIso.get('2026-12-28')?.reelDescription.includes('hum professionals hain'));
-  assert.equal(byIso.get('2026-12-29')?.format, 'static');
-  assert.equal(byIso.get('2026-12-30')?.format, 'reel');
-  assert.ok(byIso.get('2026-12-31')?.title.includes('NYE Stories & Team Reel'));
+  assert.ok(byIso.get('2026-12-28')?.reelDescription.includes('Hum professionals hain.'));
+  assert.equal(byIso.get('2026-12-29')?.title, 'Welcome the New Year with Something Special');
+  assert.equal(byIso.get('2026-12-30')?.title, 'Your New Year Plans Start at Greenhouse');
+  assert.equal(byIso.get('2026-12-31')?.title, 'A Year of Coffee, Connections and Memories');
 
   // January 2027 (including Jan 1 full 28s script)
   const jan1 = byIso.get('2027-01-01');
@@ -86,70 +109,61 @@ test('All requested Dec 2026 through Mar 2027 campaign concepts and preserved Ro
   assert.equal(jan1?.productionScript?.voAlternatives.length, 3);
   assert.equal(jan1?.productionScript?.proTips.length, 4);
 
-  assert.ok(byIso.get('2027-01-03')?.title.includes('Menu Showcase'));
+  assert.equal(byIso.get('2027-01-05')?.title, 'Boss, You Promised Us a New Year Gift!');
+  assert.ok(byIso.get('2027-01-05')?.reelDescription.includes('Acha, dekhte hain.'));
   assert.ok(
-    byIso.get('2027-01-05')?.reelDescription.includes('boss ap ne bola tha new year per new bike denge')
+    byIso.get('2027-01-05')?.reelDescription.includes('Agar is haftay 10K likes aa gaye, toh bike pakki!')
   );
-  assert.ok(
-    byIso.get('2027-01-05')?.reelDescription.includes('agar is haftay 10k likes agaye to bike pakki')
-  );
-  assert.equal(byIso.get('2027-01-07')?.format, 'static');
-  assert.ok(byIso.get('2027-01-08')?.title.includes('5 Reasons'));
-  assert.ok(byIso.get('2027-01-09')?.title.includes('Menu Showcase'));
-  assert.ok(byIso.get('2027-01-10')?.title.includes('Wedding Shoots'));
-  assert.ok(byIso.get('2027-01-11')?.reelDescription.includes('baby'));
-  assert.ok(byIso.get('2027-01-13')?.title.includes('Cinematic Menu'));
-  assert.ok(byIso.get('2027-01-15')?.title.includes('AI Is Coming'));
-  assert.ok(byIso.get('2027-01-17')?.title.includes('Cinematic Menu'));
-  assert.ok(byIso.get('2027-01-19')?.title.includes('Location Guidance'));
-  assert.ok(byIso.get('2027-01-21')?.title.includes('Cinematic Facilities'));
-  assert.ok(byIso.get('2027-01-23')?.title.includes('Cafe Owner'));
-  assert.equal(byIso.get('2027-01-25')?.title, 'The Artists vs The Art');
+  assert.equal(byIso.get('2027-01-08')?.keyPoints?.length, 5);
+  assert.equal(byIso.get('2027-01-10')?.title, 'Celebrate Your Special Moments at Greenhouse');
+  assert.equal(byIso.get('2027-01-11')?.title, 'The Body Is Getting Older, But the Soul Is Still Young');
+  assert.equal(byIso.get('2027-01-15')?.title, 'AI Is Coming for Your Job!');
+  assert.equal(byIso.get('2027-01-19')?.title, 'Finding Greenhouse Has Never Been Easier');
+  assert.equal(byIso.get('2027-01-21')?.title, 'More Than Just Coffee. A Complete Experience.');
+  assert.equal(byIso.get('2027-01-23')?.title, 'POV: Your Friend Owns a Café');
+  assert.equal(byIso.get('2027-01-25')?.title, 'The Artists vs. The Art');
 
   // February 2027
-  assert.ok(byIso.get('2027-02-01')?.title.includes('Videographer'));
-  assert.ok(byIso.get('2027-02-03')?.title.includes('Specialty Coffee'));
-  assert.ok(byIso.get('2027-02-04')?.title.includes('Valentine'));
-  assert.ok(byIso.get('2027-02-05')?.title.includes('Wedding & Birthday'));
+  assert.equal(byIso.get('2027-02-01')?.title, "When You're the Owner and the Videographer");
+  assert.equal(byIso.get('2027-02-03')?.title, 'What Actually Makes Coffee Specialty Coffee?');
+  assert.equal(byIso.get('2027-02-04')?.title, "Something Special Is Brewing for Valentine's Day");
+  assert.equal(byIso.get('2027-02-05')?.title, 'Your Celebrations Deserve a Beautiful Setting');
   assert.equal(byIso.get('2027-02-06')?.format, 'campaign');
   assert.equal(byIso.get('2027-02-08')?.format, 'campaign');
   assert.equal(byIso.get('2027-02-09')?.format, 'campaign');
   assert.ok(byIso.get('2027-02-09')?.strategicNote?.includes('consent'));
-  assert.ok(byIso.get('2027-02-10')?.title.includes('Iftar Recipe'));
-  assert.ok(byIso.get('2027-02-11')?.title.includes('Halal Valentine'));
-  assert.ok(byIso.get('2027-02-13')?.title.includes('Brand Story'));
-  assert.equal(byIso.get('2027-02-14')?.format, 'static');
-  assert.equal(byIso.get('2027-02-15')?.format, 'static');
-  assert.equal(byIso.get('2027-02-16')?.format, 'reel');
-  assert.ok(byIso.get('2027-02-17')?.title.includes('Iftar Atmosphere'));
-  assert.ok(byIso.get('2027-02-18')?.title.includes('Gen Z'));
-  assert.equal(byIso.get('2027-02-19')?.format, 'static');
-  assert.ok(byIso.get('2027-02-20')?.strategicNote?.includes('March 8'));
-  assert.ok(byIso.get('2027-02-22')?.title.includes('Cake'));
-  assert.ok(byIso.get('2027-02-24')?.title.includes('Sugar'));
-  assert.equal(byIso.get('2027-02-26')?.format, 'static');
-  assert.ok(byIso.get('2027-02-28')?.title.includes('10 Days Until Eid'));
+  assert.equal(byIso.get('2027-02-10')?.title, 'A Quick Iftar Recipe You Can Make at Home');
+  assert.equal(byIso.get('2027-02-11')?.title, 'Three Days to Celebrate the People Who Matter');
+  assert.equal(byIso.get('2027-02-13')?.title, 'The Story Behind Greenhouse Specialty Coffee');
+  assert.equal(byIso.get('2027-02-14')?.title, 'Love Is Better When Shared');
+  assert.equal(byIso.get('2027-02-15')?.title, "No Partner? No Problem. We've Got You!");
+  assert.equal(byIso.get('2027-02-17')?.title, 'A Place to Pause, Connect and Unwind');
+  assert.equal(byIso.get('2027-02-18')?.title, 'Gen Z When Life Gets a Little Too Real');
+  assert.ok(byIso.get('2027-02-20')?.strategicNote?.includes('8 March 2027'));
+  assert.equal(byIso.get('2027-02-22')?.title, 'When a Customer Orders the Cake You Were Saving for Later');
+  assert.equal(byIso.get('2027-02-24')?.title, "I Don't Even Like Sugar!");
+  assert.equal(byIso.get('2027-02-28')?.title, '10 Days Until Eid!');
 
   // March 2027
-  assert.ok(byIso.get('2027-03-01')?.title.includes('Subtle Location'));
-  assert.ok(byIso.get('2027-03-03')?.title.includes('Make It at Home'));
+  assert.equal(byIso.get('2027-03-01')?.title, 'Your Little Escape in the Middle of the City');
+  assert.equal(
+    byIso.get('2027-03-03')?.title,
+    'You Can Make It at Home. But Have You Tried the Greenhouse Version?'
+  );
   assert.equal(byIso.get('2027-03-05')?.format, 'campaign');
-  assert.equal(byIso.get('2027-03-07')?.format, 'reel');
-  assert.ok(byIso.get('2027-03-08')?.title.includes("Women's Day"));
-  assert.equal(byIso.get('2027-03-09')?.format, 'static');
-  assert.ok(byIso.get('2027-03-10')?.title.includes('Eid Mubarak'));
-  assert.ok(byIso.get('2027-03-11')?.title.includes('Eid Ambience'));
-  assert.ok(byIso.get('2027-03-13')?.title.includes('Trendy Cinematic'));
-  assert.equal(byIso.get('2027-03-14')?.format, 'static');
-  assert.ok(byIso.get('2027-03-15')?.title.includes('Pattern Interrupt'));
-  assert.ok(byIso.get('2027-03-17')?.title.includes('Battery'));
-  assert.equal(byIso.get('2027-03-19')?.format, 'campaign');
-  assert.ok(byIso.get('2027-03-20')?.title.includes('Aesthetic Menu'));
-  assert.ok(byIso.get('2027-03-22')?.title.includes('5 Reasons'));
-  assert.ok(byIso.get('2027-03-23')?.title.includes('Pakistan Day'));
-  assert.ok(byIso.get('2027-03-24')?.title.includes('Gen Z'));
-  assert.equal(byIso.get('2027-03-26')?.format, 'campaign');
-  assert.ok(byIso.get('2027-03-28')?.title.includes('History'));
+  assert.equal(byIso.get('2027-03-08')?.title, "Here's to the Women Who Make Every Moment Special");
+  assert.equal(byIso.get('2027-03-09')?.title, 'Chand Raat Mubarak!');
+  assert.equal(byIso.get('2027-03-10')?.title, 'Eid Mubarak From All of Us at Greenhouse');
+  assert.equal(byIso.get('2027-03-11')?.title, 'Make Your Eid Gatherings a Little More Special');
+  assert.equal(byIso.get('2027-03-14')?.title, "Something's Brewing at Greenhouse...");
+  assert.equal(byIso.get('2027-03-15')?.title, 'From Empty to Extraordinary');
+  assert.equal(byIso.get('2027-03-17')?.title, 'Your Phone Battery Could Get You a Discount!');
+  assert.equal(byIso.get('2027-03-19')?.title, 'Good Coffee. Great Music. Better Company.');
+  assert.equal(byIso.get('2027-03-22')?.keyPoints?.length, 5);
+  assert.equal(byIso.get('2027-03-23')?.title, 'Pakistan Day · 23 March');
+  assert.equal(byIso.get('2027-03-24')?.title, 'Why You Should Pull Up to Greenhouse · Gen Z Edition');
+  assert.equal(byIso.get('2027-03-26')?.title, 'Long Day at University? You Deserve a Break.');
+  assert.equal(byIso.get('2027-03-28')?.title, 'The Story Behind Your Favourite Coffee Flavour');
 });
 
 test('Monday-first monthly matrices align exact leading and trailing days for all 4 months', () => {
@@ -188,11 +202,11 @@ test('adjacent day stepping crosses month boundaries seamlessly and filters work
   assert.ok(campaignsInJauhar.every((d) => d.format === 'campaign'));
 });
 
-test('all user-facing 4-month calendar and strategy copy obeys strict zero-hyphen and zero-dash rule', () => {
+test('all user-facing 4-month calendar and strategy copy obeys strict zero-hyphen, zero-underscore, and zero-dash rule', () => {
   const violations: Array<{ scope: string; field: string; value: string }> = [];
 
   const check = (scope: string, field: string, value: string | undefined) => {
-    if (value && HYPHEN_OR_DASH_RE.test(value)) {
+    if (value && FORBIDDEN_PUNCTUATION_RE.test(value)) {
       violations.push({ scope, field, value });
     }
   };
@@ -214,6 +228,8 @@ test('all user-facing 4-month calendar and strategy copy obeys strict zero-hyphe
     check(s, 'hook', entry.hook);
     check(s, 'reelDescription', entry.reelDescription);
     entry.shotList.forEach((shot, i) => check(s, `shotList[${i}]`, shot));
+    check(s, 'keyPointsHeading', entry.keyPointsHeading);
+    entry.keyPoints?.forEach((pt, i) => check(s, `keyPoints[${i}]`, pt));
     entry.marketingBenefits.forEach((b, i) => check(s, `marketingBenefits[${i}]`, b));
     check(s, 'captionAngle', entry.captionAngle);
     check(s, 'locationIntegration', entry.locationIntegration);
@@ -283,6 +299,6 @@ test('all user-facing 4-month calendar and strategy copy obeys strict zero-hyphe
   assert.deepEqual(
     violations,
     [],
-    `Forbidden hyphens/dashes in calendar/strategy: ${JSON.stringify(violations)}`
+    `Forbidden hyphens/underscores/dashes in calendar/strategy: ${JSON.stringify(violations)}`
   );
 });
