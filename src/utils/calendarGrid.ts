@@ -2,7 +2,8 @@ import type {
   CalendarBranchFocus,
   CalendarDayEntry,
   CalendarItemFormat,
-} from '../data/january2027Calendar';
+  CalendarMonthId,
+} from '../types/calendar';
 
 export type CalendarFormatFilter = 'all' | CalendarItemFormat;
 export type CalendarBranchFilter = 'all' | 'maskan' | 'jauhar' | 'both';
@@ -23,13 +24,23 @@ export interface CalendarMatrixCell {
 }
 
 /**
- * January 1, 2027 falls on a Friday (Monday-first offset = 4).
- * January 31, 2027 falls on a Sunday, producing an exact 5 x 7 matrix.
+ * Computes Monday-first weekday index (Mon=0 ... Sun=6) for an ISO date string (YYYY-MM-DD).
  */
-export function buildJanuary2027Matrix(
+export function getMondayFirstOffset(isoDate: string): number {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const utcDay = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // Sun=0, Mon=1 ... Sat=6
+  return (utcDay + 6) % 7;
+}
+
+/**
+ * Builds a Monday-first 7-column calendar matrix for any contiguous sequence of dates
+ * (such as a single month or a partial launch week like Dec 25 to Dec 31, 2026).
+ */
+export function buildCampaignCalendarMatrix(
   days: readonly CalendarDayEntry[]
 ): CalendarMatrixCell[][] {
-  const firstDateOffset = 4; // Mon=0, Tue=1, Wed=2, Thu=3, Fri=4
+  if (days.length === 0) return [];
+  const firstDateOffset = getMondayFirstOffset(days[0].isoDate);
   const cells: CalendarMatrixCell[] = [];
 
   for (let i = 0; i < firstDateOffset; i++) {
@@ -48,6 +59,22 @@ export function buildJanuary2027Matrix(
   }
   return rows;
 }
+
+export function getDaysForMonth(
+  days: readonly CalendarDayEntry[],
+  monthId: CalendarMonthId
+): CalendarDayEntry[] {
+  return days.filter((day) => day.monthId === monthId);
+}
+
+export function buildMonthCalendarMatrix(
+  days: readonly CalendarDayEntry[],
+  monthId: CalendarMonthId
+): CalendarMatrixCell[][] {
+  return buildCampaignCalendarMatrix(getDaysForMonth(days, monthId));
+}
+
+export const buildJanuary2027Matrix = buildCampaignCalendarMatrix;
 
 export function matchesBranchFilter(
   branchFocus: CalendarBranchFocus,
@@ -80,18 +107,21 @@ export function matchesCalendarFilters(
 export function summarizeCalendarCounts(days: readonly CalendarDayEntry[]) {
   let reels = 0;
   let statics = 0;
-  let stories = 0;
+  let campaigns = 0;
+  let collabs = 0;
   for (const day of days) {
     if (day.format === 'reel') reels++;
     else if (day.format === 'static') statics++;
-    else stories++;
+    else if (day.format === 'campaign') campaigns++;
+    else collabs++;
   }
   return {
     totalDays: days.length,
     reels,
     statics,
-    stories,
-    feedDeliverables: reels + statics,
+    campaigns,
+    collabs,
+    brandPosts: reels + statics + campaigns,
   };
 }
 

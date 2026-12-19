@@ -253,7 +253,7 @@ export function App() {
                 <span>
                   {activeTab === 'calendar'
                     ? 'Switch to Growth Proposal'
-                    : 'Open Jan 2027 Content Calendar'}
+                    : 'Open Content Calendar'}
                 </span>
               </button>
               <button
@@ -309,14 +309,15 @@ export function App() {
               }`}
             >
               <Calendar className="w-3.5 h-3.5 shrink-0" />
-              <span>Jan 2027 Content Calendar</span>
+              <span className="sm:hidden">Content Calendar</span>
+              <span className="hidden sm:inline">Content Calendar (Dec 2026 to Mar 2027)</span>
             </button>
           </div>
 
           <p className="hidden md:block text-xs text-[#4A5A54] whitespace-nowrap">
             {activeTab === 'proposal'
               ? '8 Chapter Commercial Growth Strategy · Maskan & Jauhar'
-              : 'Jan 01 to Jan 31, 2027 · Click any date for reel description'}
+              : 'Dec 25, 2026 to Mar 31, 2027 · Click any date for full brief'}
           </p>
         </div>
       </div>
@@ -472,7 +473,7 @@ export function App() {
                   <span>
                     {activeTab === 'calendar'
                       ? 'View 8 Chapter Proposal'
-                      : 'Jan 2027 Content Calendar'}
+                      : 'Content Calendar (Dec to Mar)'}
                   </span>
                 </button>
                 <button
