@@ -4,7 +4,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Copy,
   Film,
   Info,
@@ -57,9 +56,6 @@ export function CalendarDayModal({
       `Title: ${selectedDay.title}`,
       `Strategic Pillar: ${selectedDay.pillar}`,
       `Category: ${selectedDay.categoryTag}`,
-      `Branch Focus: ${selectedDay.branchFocus}`,
-      `Audience: ${selectedDay.audienceSegment}`,
-      `Publish Window: ${selectedDay.postTime} PKT`,
     ];
 
     if (selectedDay.isSavedReference) {
@@ -230,26 +226,6 @@ export function CalendarDayModal({
                   Category &amp; Objective
                 </p>
                 <p className="mt-0.5 font-semibold text-[#093B32]">{selectedDay.categoryTag}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-2 text-[#24322D]">
-              <MapPin className="w-4 h-4 text-[#7A522C] shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold uppercase tracking-[0.12em] text-[#7A522C] text-[10px]">
-                  Branch Focus
-                </p>
-                <p className="mt-0.5 font-semibold text-[#093B32]">{selectedDay.branchFocus}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-2 text-[#24322D]">
-              <Clock className="w-4 h-4 text-[#7A522C] shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold uppercase tracking-[0.12em] text-[#7A522C] text-[10px]">
-                  Publish Window
-                </p>
-                <p className="mt-0.5 font-semibold text-[#093B32] tabular-nums">
-                  {selectedDay.postTime} PKT · {selectedDay.audienceSegment}
-                </p>
               </div>
             </div>
           </div>

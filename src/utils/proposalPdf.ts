@@ -1526,7 +1526,7 @@ export function buildProposalPdf(options: ProposalPdfOptions = {}): GeneratedPro
       doc.text(toPdfText(badgeLabel), MARGIN + 4.0, y + 4.5);
 
       setInk(PALETTE.muted);
-      drawRightText(`${entry.pillar} · ${entry.postTime}`, PAGE_W - MARGIN - 4.0, y + 4.5, 7.0, 'normal');
+      drawRightText(entry.pillar, PAGE_W - MARGIN - 4.0, y + 4.5, 7.0, 'normal');
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8.4);

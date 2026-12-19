@@ -13,7 +13,6 @@ import {
 } from '../data/january2027Calendar';
 import {
   buildMonthCalendarMatrix,
-  type CalendarBranchFilter,
   type CalendarFormatFilter,
   getAdjacentCalendarDay,
   getDaysForMonth,
@@ -28,16 +27,9 @@ interface ContentCalendarTabProps {
   onBackToProposal: () => void;
 }
 
-const BRANCH_FILTER_OPTIONS: ReadonlyArray<{ id: CalendarBranchFilter; label: string }> = [
-  { id: 'all', label: 'All Branches' },
-  { id: 'maskan', label: 'Maskan' },
-  { id: 'jauhar', label: 'Gulistan e Jauhar' },
-];
-
 export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps) {
   const [activeMonthId, setActiveMonthId] = useState<CalendarMonthId>('2026-12');
   const [formatFilter, setFormatFilter] = useState<CalendarFormatFilter>('all');
-  const [branchFilter, setBranchFilter] = useState<CalendarBranchFilter>('all');
   const [selectedDay, setSelectedDay] = useState<CalendarDayEntry | null>(null);
 
   const totalCounts = useMemo(() => summarizeCalendarCounts(CAMPAIGN_CALENDAR_DAYS), []);
@@ -75,9 +67,8 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
   );
 
   const filteredMobileDays = useMemo(
-    () =>
-      monthDays.filter((day) => matchesCalendarFilters(day, formatFilter, branchFilter)),
-    [monthDays, formatFilter, branchFilter]
+    () => monthDays.filter((day) => matchesCalendarFilters(day, formatFilter, 'all')),
+    [monthDays, formatFilter]
   );
 
   const prevDay = selectedDay
@@ -179,7 +170,7 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
         </div>
 
         {/* Clean Unboxed Campaign Summary Strip */}
-        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
           <div className="rounded-xl border border-[#093B32]/16 bg-[#FAF8F4] p-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A522C]">
               Brand Reels
@@ -204,7 +195,7 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
             </p>
             <p className="mt-0.5 text-xs text-[#4A5A54]">Offers, menus &amp; seasonal posts</p>
           </div>
-          <div className="rounded-xl border border-[#093B32]/16 bg-[#FAF8F4] p-4">
+          <div className="col-span-2 sm:col-span-1 rounded-xl border border-[#093B32]/16 bg-[#FAF8F4] p-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A522C]">
               Paid Ad Campaigns
             </p>
@@ -216,25 +207,10 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
             </p>
             <p className="mt-0.5 text-xs text-[#4A5A54]">Ramadan, Eid, Jamming &amp; campus</p>
           </div>
-          <div
-            className="rounded-xl border border-[#093B32]/16 bg-[#093B32] p-4 text-[#FAF8F4]"
-            data-cursor-theme="dark"
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFCA28]">
-              Open Gap Dates
-            </p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#FAF8F4] tabular-nums">
-              {monthCounts.openGapDays}
-              <span className="ml-1.5 font-mono text-xs font-medium text-[#FAF8F4]/72">
-                / {totalCounts.openGapDays} total
-              </span>
-            </p>
-            <p className="mt-0.5 text-xs text-[#FAF8F4]/78">Breathing room &amp; flexible collabs</p>
-          </div>
         </div>
 
         {/* Interactive Filter Toolbar */}
-        <div className="mt-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-xl border border-[#093B32]/16 bg-[#FAF8F4] p-3 sm:p-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#093B32]/16 bg-[#FAF8F4] p-3 sm:p-4">
           <div
             role="group"
             aria-label="Filter calendar by content format"
@@ -258,30 +234,6 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
               );
             })}
           </div>
-
-          <div
-            role="group"
-            aria-label="Filter calendar by branch"
-            className="flex flex-wrap items-center gap-1.5 border-t lg:border-t-0 lg:border-l border-[#093B32]/12 pt-2.5 lg:pt-0 lg:pl-3"
-          >
-            {BRANCH_FILTER_OPTIONS.map((option) => {
-              const active = branchFilter === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setBranchFilter(option.id)}
-                  className={`rounded-lg px-3 py-2 min-h-[40px] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'bg-[#7A522C] text-[#FAF8F4]'
-                      : 'bg-transparent text-[#384641] hover:bg-[#7A522C]/10'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         {/* Desktop 7 Column Calendar Matrix (Monday First) */}
@@ -294,8 +246,7 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
               {activeMonthMeta.fullLabel}
             </h2>
             <p className="text-xs text-[#4A5A54]">
-              {activeMonthMeta.dateSpanLabel} · {monthCounts.scheduledPosts} scheduled posts &amp;{' '}
-              {monthCounts.openGapDays} open gap {monthCounts.openGapDays === 1 ? 'date' : 'dates'}
+              {activeMonthMeta.dateSpanLabel} · {monthCounts.scheduledPosts} scheduled posts
             </p>
           </div>
 
@@ -346,7 +297,7 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
                   }
 
                   const day = cell.day;
-                  const matches = matchesCalendarFilters(day, formatFilter, branchFilter);
+                  const matches = matchesCalendarFilters(day, formatFilter, 'all');
                   const isSelected = selectedDay?.isoDate === day.isoDate;
 
                   const cardSurfaceClass =
