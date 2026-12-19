@@ -18,6 +18,16 @@ import {
   SIX_MONTH_ROADMAP,
   URGENT_DELAY_COSTS,
 } from '../data/greenhouseData';
+import {
+  BRAND_POSITIONING_LINE,
+  CALENDAR_MONTHS,
+  CAMPAIGN_CALENDAR_DAYS,
+  CAMPAIGN_KPI_TABLE,
+  FIVE_STRATEGIC_PILLARS,
+  LOCATION_INTEGRATION_MATRIX,
+  MICRO_INFLUENCER_STRATEGY,
+  SEASONAL_ALIGNMENT_NOTES,
+} from '../data/january2027Calendar';
 import { REX_LOGO_DARK_DATA_URI, REX_LOGO_LIGHT_DATA_URI } from '../data/rexLogoDataUri';
 import {
   buildInquiryBody,
@@ -63,16 +73,18 @@ const SAFE_BOTTOM = 278;
 const LOGO_RATIO = 420 / 139;
 
 /**
- * Enforces strict zero hyphen and zero dash rule across all visible prose.
+ * Enforces strict zero hyphen, zero underscore, and zero dash rule across all visible prose
+ * while stripping non WinAnsi emoji glyphs cleanly for built in PDF fonts.
  */
 export function toPdfText(input: string): string {
   return input
-    .replace(/[\u2014\u2013\u2012\u2212-]/g, ' ')
+    .replace(/[\u2014\u2013\u2012\u2212_-]/g, ' ')
     .replace(/\u2192/g, ' to ')
     .replace(/\u00D7/g, 'x')
     .replace(/\u00B7/g, ' · ')
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
@@ -296,7 +308,7 @@ export function buildProposalPdf(options: ProposalPdfOptions = {}): GeneratedPro
   doc.setFontSize(9.8);
   setInk(PALETTE.gold);
   doc.text(
-    '8 CHAPTER DIGITAL GROWTH STRATEGY & EXECUTION PLAN',
+    '8 CHAPTER DIGITAL GROWTH STRATEGY & 4 MONTH CONTENT CALENDAR',
     MARGIN + 5,
     86.2
   );
@@ -305,7 +317,7 @@ export function buildProposalPdf(options: ProposalPdfOptions = {}): GeneratedPro
   setInk(PALETTE.surface);
   doc.text(
     toPdfText(
-      'Full scope across Maskan & Gulistan e Jauhar · Monthly investment breakdown detailed in Chapter 08'
+      'Full scope across Maskan & Gulistan e Jauhar · Investment in Chapter 08 & Dec 2026 to Mar 2027 Calendar'
     ),
     MARGIN + 5,
     91.6
@@ -381,32 +393,42 @@ export function buildProposalPdf(options: ProposalPdfOptions = {}): GeneratedPro
     7.0
   );
 
-  // 8 Chapter Table of Contents
-  const tocStartY = 172;
+  // 8 Chapter + Content Calendar Table of Contents
+  const tocStartY = 171;
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.4);
+  doc.setFontSize(8.2);
   setInk(PALETTE.bronze);
-  doc.text('PROPOSAL CONTENTS (8 CHAPTERS · CLICK ANY CHAPTER TO JUMP)', MARGIN, tocStartY);
+  doc.text('PROPOSAL CONTENTS (8 CHAPTERS + 4 MONTH CONTENT CALENDAR · CLICK TO JUMP)', MARGIN, tocStartY);
 
-  const tocRowCoords: Array<{ id: string; y: number }> = [];
-  let ty = tocStartY + 5;
-  for (const ch of PROPOSAL_CHAPTERS) {
-    setFill(PALETTE.surface);
-    setDraw(PALETTE.border);
-    doc.roundedRect(MARGIN, ty, CONTENT_W, 10.8, 1.8, 1.8, 'FD');
+  const tocEntries = [
+    ...PROPOSAL_CHAPTERS.map((ch) => ({ id: ch.id, code: ch.number, title: ch.title })),
+    {
+      id: 'content-calendar',
+      code: 'CC',
+      title: '4 Month Content Calendar, Strategy & Jan 1 Launch Script (Dec 25, 2026 to Mar 28, 2027)',
+    },
+  ];
+
+  const tocRowCoords: Array<{ id: string; y: number; h: number }> = [];
+  let ty = tocStartY + 4.5;
+  const tocRowH = 9.7;
+  for (const row of tocEntries) {
+    setFill(row.id === 'content-calendar' ? PALETTE.greenSoft : PALETTE.surface);
+    setDraw(row.id === 'content-calendar' ? [160, 190, 180] : PALETTE.border);
+    doc.roundedRect(MARGIN, ty, CONTENT_W, tocRowH, 1.8, 1.8, 'FD');
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.5);
+    doc.setFontSize(8.3);
     setInk(PALETTE.bronze);
-    doc.text(ch.number, MARGIN + 4, ty + 6.7);
+    doc.text(row.code, MARGIN + 4, ty + 6.1);
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.8);
+    doc.setFontSize(8.4);
     setInk(PALETTE.green);
-    doc.text(toPdfText(ch.title), MARGIN + 13, ty + 6.7);
+    doc.text(toPdfText(row.title), MARGIN + 13, ty + 6.1);
 
-    tocRowCoords.push({ id: ch.id, y: ty });
-    ty += 12.2;
+    tocRowCoords.push({ id: row.id, y: ty, h: tocRowH });
+    ty += 11.0;
   }
 
   // =========================================================================
@@ -1165,6 +1187,367 @@ export function buildProposalPdf(options: ProposalPdfOptions = {}): GeneratedPro
   doc.text(closeLines, MARGIN + 5, y + 12.2);
 
   // =========================================================================
+  // CONTENT CALENDAR ADDENDUM: STRATEGY, JAN 1 LAUNCH SCRIPT & 4 MONTH PLAN
+  // =========================================================================
+  const calRunningTitle = 'Content Calendar Addendum · Dec 25, 2026 to Mar 28, 2027';
+  startNewPage(calRunningTitle);
+  chapterPages['content-calendar'] = doc.getNumberOfPages();
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.8);
+  setInk(PALETTE.bronze);
+  doc.text('CONTENT CALENDAR ADDENDUM · DEC 25, 2026 TO MAR 28, 2027', MARGIN, y);
+  y += 5.0;
+
+  const calHeadLines = splitLines(
+    '4 Month Social Media Strategy & Scheduled Content Calendar',
+    CONTENT_W - 6,
+    15.5,
+    'times',
+    'bold'
+  );
+  doc.setFont('times', 'bold');
+  doc.setFontSize(15.5);
+  setInk(PALETTE.green);
+  doc.text(calHeadLines, MARGIN, y);
+  y += calHeadLines.length * 6.0 + 1.0;
+
+  const calLeadLines = splitLines(
+    `${BRAND_POSITIONING_LINE} Covers ${CAMPAIGN_CALENDAR_DAYS.length} planned brand Reels, Static Posts, and Seasonal Campaigns following the exact scheduled spacing across Maskan and Gulistan e Jauhar, with unscheduled gap dates left open for flexible Micro Influencer Collaborations.`,
+    CONTENT_W - 6,
+    8.5,
+    'helvetica',
+    'normal'
+  );
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  setInk(PALETTE.muted);
+  doc.text(calLeadLines, MARGIN, y);
+  y += calLeadLines.length * 3.8 + 2.5;
+
+  setDraw(PALETTE.green);
+  doc.setLineWidth(0.45);
+  doc.line(MARGIN, y, MARGIN + 30, y);
+  y += 4.5;
+
+  // 5 Strategic Pillars
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.6);
+  setInk(PALETTE.green);
+  doc.text('5 STRATEGIC CONTENT PILLARS', MARGIN, y);
+  y += 3.6;
+
+  for (const item of FIVE_STRATEGIC_PILLARS) {
+    const exLines = splitLines(item.examples, CONTENT_W - 10, 7.6, 'helvetica', 'normal');
+    const rowH = 8.4 + exLines.length * 3.3;
+    ensureSpace(rowH + 1.8, calRunningTitle);
+    setFill(PALETTE.surface);
+    setDraw(PALETTE.border);
+    doc.setLineWidth(0.28);
+    doc.roundedRect(MARGIN, y, CONTENT_W, rowH, 1.6, 1.6, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.4);
+    setInk(PALETTE.green);
+    doc.text(toPdfText(item.pillar), MARGIN + 4.2, y + 4.7);
+
+    setInk(PALETTE.bronze);
+    drawRightText(`Goal: ${item.primaryGoal}`, PAGE_W - MARGIN - 4.2, y + 4.7, 7.5, 'bold');
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.6);
+    setInk(PALETTE.ink);
+    doc.text(exLines, MARGIN + 4.2, y + 8.5);
+    y += rowH + 1.6;
+  }
+
+  // Micro Influencer Strategy Card
+  y += 2.0;
+  const microSummaryLines = splitLines(
+    MICRO_INFLUENCER_STRATEGY.summary,
+    CONTENT_W - 9,
+    7.6,
+    'helvetica',
+    'normal'
+  );
+  const microBulletLines = splitLines(
+    MICRO_INFLUENCER_STRATEGY.bullets.map((b) => `· ${b}`).join('  '),
+    CONTENT_W - 9,
+    7.4,
+    'helvetica',
+    'normal'
+  );
+  const microH = 11.2 + microSummaryLines.length * 3.3 + microBulletLines.length * 3.2;
+  ensureSpace(microH + 2.5, calRunningTitle);
+  setFill(PALETTE.greenSoft);
+  setDraw([176, 198, 190]);
+  doc.roundedRect(MARGIN, y, CONTENT_W, microH, 1.8, 1.8, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  setInk(PALETTE.green);
+  doc.text(toPdfText(MICRO_INFLUENCER_STRATEGY.title.toUpperCase()), MARGIN + 4.2, y + 5.0);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.6);
+  setInk(PALETTE.ink);
+  doc.text(microSummaryLines, MARGIN + 4.2, y + 9.0);
+  doc.setFontSize(7.4);
+  setInk(PALETTE.muted);
+  doc.text(microBulletLines, MARGIN + 4.2, y + 10.2 + microSummaryLines.length * 3.3);
+  y += microH + 3.0;
+
+  // Location Integration Matrix & Campaign KPIs (Two Column Executive Grid)
+  const twoColGap = 3.5;
+  const halfColW = (CONTENT_W - twoColGap) / 2;
+  const locRows = LOCATION_INTEGRATION_MATRIX.map(
+    (r) => `${r.contentType}: ${r.locationApproach}`
+  );
+  const kpiRows = CAMPAIGN_KPI_TABLE.map((r) => `${r.objective}: ${r.kpis}`);
+  const locWrapped = locRows.map((line) => splitLines(`· ${line}`, halfColW - 7, 7.2, 'helvetica', 'normal'));
+  const kpiWrapped = kpiRows.map((line) => splitLines(`· ${line}`, halfColW - 7, 7.2, 'helvetica', 'normal'));
+  const locTotalLines = locWrapped.reduce((s, a) => s + a.length, 0);
+  const kpiTotalLines = kpiWrapped.reduce((s, a) => s + a.length, 0);
+  const matrixBoxH = 11.5 + Math.max(locTotalLines, kpiTotalLines) * 3.25 + 3.0;
+
+  ensureSpace(matrixBoxH + 2.5, calRunningTitle);
+  setFill(PALETTE.surface);
+  setDraw(PALETTE.border);
+  doc.roundedRect(MARGIN, y, halfColW, matrixBoxH, 1.8, 1.8, 'FD');
+  doc.roundedRect(MARGIN + halfColW + twoColGap, y, halfColW, matrixBoxH, 1.8, 1.8, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.2);
+  setInk(PALETTE.bronze);
+  doc.text('LOCATION INTEGRATION POLICY', MARGIN + 3.8, y + 5.2);
+  doc.text('CAMPAIGN MEASUREMENT KPIS', MARGIN + halfColW + twoColGap + 3.8, y + 5.2);
+
+  let ly = y + 9.4;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.2);
+  setInk(PALETTE.ink);
+  for (const lines of locWrapped) {
+    doc.text(lines, MARGIN + 3.8, ly);
+    ly += lines.length * 3.25 + 0.5;
+  }
+
+  let kpy = y + 9.4;
+  for (const lines of kpiWrapped) {
+    doc.text(lines, MARGIN + halfColW + twoColGap + 3.8, kpy);
+    kpy += lines.length * 3.25 + 0.5;
+  }
+  y += matrixBoxH + 3.0;
+
+  // Seasonal Alignment Notes
+  const seasonWrapped = SEASONAL_ALIGNMENT_NOTES.map((n) =>
+    splitLines(`${n.dateItem}: ${n.recommendation}`, CONTENT_W - 9, 7.4, 'helvetica', 'normal')
+  );
+  const seasonH =
+    10.0 + seasonWrapped.reduce((s, a) => s + a.length * 3.25 + 1.2, 0);
+  ensureSpace(seasonH + 2.0, calRunningTitle);
+  setFill(PALETTE.bronzeSoft);
+  setDraw([220, 204, 184]);
+  doc.roundedRect(MARGIN, y, CONTENT_W, seasonH, 1.8, 1.8, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.2);
+  setInk(PALETTE.bronze);
+  doc.text('SEASONAL & CULTURAL ALIGNMENT NOTES (2026 TO 2027)', MARGIN + 4.2, y + 5.0);
+  let sy = y + 9.0;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.4);
+  setInk(PALETTE.ink);
+  for (const lines of seasonWrapped) {
+    doc.text(lines, MARGIN + 4.2, sy);
+    sy += lines.length * 3.25 + 1.2;
+  }
+
+  // =========================================================================
+  // FEATURED PRODUCTION SCRIPT PAGE: JANUARY 1, 2027 (28 SECOND HERO REEL)
+  // =========================================================================
+  const jan1Entry = CAMPAIGN_CALENDAR_DAYS.find((d) => d.isoDate === '2027-01-01');
+  if (jan1Entry?.productionScript) {
+    const script = jan1Entry.productionScript;
+    const scriptTitle = 'Featured Hero Reel Script · Jan 01, 2027';
+    startNewPage(scriptTitle);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.8);
+    setInk(PALETTE.bronze);
+    doc.text('FEATURED LAUNCH REEL · JANUARY 01, 2027 · REEL 06', MARGIN, y);
+    y += 5.0;
+
+    const sHeadLines = splitLines(script.heading, CONTENT_W - 6, 14.5, 'times', 'bold');
+    doc.setFont('times', 'bold');
+    doc.setFontSize(14.5);
+    setInk(PALETTE.green);
+    doc.text(sHeadLines, MARGIN, y);
+    y += sHeadLines.length * 5.6 + 1.2;
+
+    const sLeadLines = splitLines(jan1Entry.reelDescription, CONTENT_W - 6, 8.1, 'helvetica', 'normal');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.1);
+    setInk(PALETTE.muted);
+    doc.text(sLeadLines, MARGIN, y);
+    y += sLeadLines.length * 3.5 + 3.0;
+
+    const c1W = 20;
+    const c2W = 63;
+    const c3W = 55;
+    const c4W = CONTENT_W - c1W - c2W - c3W;
+    setFill(PALETTE.green);
+    doc.rect(MARGIN, y, CONTENT_W, 7.6, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.3);
+    setInk(PALETTE.gold);
+    doc.text('TIME', MARGIN + 2.5, y + 5.1);
+    doc.text('VISUAL & SHOOT DIRECTION', MARGIN + c1W + 2.5, y + 5.1);
+    doc.text('AUDIO / SFX & VOICEOVER', MARGIN + c1W + c2W + 2.5, y + 5.1);
+    doc.text('ON SCREEN TEXT', MARGIN + c1W + c2W + c3W + 2.5, y + 5.1);
+    y += 7.6;
+
+    for (let bi = 0; bi < script.beats.length; bi++) {
+      const beat = script.beats[bi];
+      const tLines = splitLines(beat.time, c1W - 3.5, 7.0, 'helvetica', 'bold');
+      const vLines = splitLines(beat.visualAndShoot, c2W - 4.5, 7.0, 'helvetica', 'normal');
+      const aLines = splitLines(beat.audioAndVo, c3W - 4.5, 7.0, 'helvetica', 'normal');
+      const oLines = splitLines(beat.onScreenText, c4W - 4.5, 7.0, 'helvetica', 'bold');
+      const maxL = Math.max(tLines.length, vLines.length, aLines.length, oLines.length);
+      const rowH = Math.max(8.5, maxL * 3.15 + 3.8);
+
+      ensureSpace(rowH + 1, scriptTitle);
+      setFill(bi % 2 === 0 ? PALETTE.surface : PALETTE.bg);
+      doc.rect(MARGIN, y, CONTENT_W, rowH, 'F');
+      setDraw(PALETTE.border);
+      doc.setLineWidth(0.22);
+      doc.line(MARGIN, y + rowH, PAGE_W - MARGIN, y + rowH);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.0);
+      setInk(PALETTE.bronze);
+      doc.text(tLines, MARGIN + 2.2, y + 4.3);
+
+      doc.setFont('helvetica', 'normal');
+      setInk(PALETTE.ink);
+      doc.text(vLines, MARGIN + c1W + 2.2, y + 4.3);
+
+      setInk(PALETTE.muted);
+      doc.text(aLines, MARGIN + c1W + c2W + 2.2, y + 4.3);
+
+      doc.setFont('helvetica', 'bold');
+      setInk(PALETTE.green);
+      doc.text(oLines, MARGIN + c1W + c2W + c3W + 2.2, y + 4.3);
+
+      y += rowH;
+    }
+
+    y += 3.5;
+    const voText = script.voAlternatives.map((v, i) => `0${i + 1}. ${v}`).join('   ');
+    const voLines = splitLines(voText, CONTENT_W - 9, 7.4, 'helvetica', 'normal');
+    const tipsText = script.proTips.map((t) => `${t.title}: ${t.detail}`).join('  ·  ');
+    const tipsLines = splitLines(tipsText, CONTENT_W - 9, 7.3, 'helvetica', 'normal');
+    const notesH = 14.5 + (voLines.length + tipsLines.length) * 3.25;
+    ensureSpace(notesH + 2, scriptTitle);
+    setFill(PALETTE.greenSoft);
+    setDraw([176, 198, 190]);
+    doc.roundedRect(MARGIN, y, CONTENT_W, notesH, 1.8, 1.8, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.8);
+    setInk(PALETTE.green);
+    doc.text('VOICEOVER ALTERNATIVES & DIRECTOR SHOOT NOTES', MARGIN + 4.2, y + 5.0);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.4);
+    setInk(PALETTE.ink);
+    doc.text(voLines, MARGIN + 4.2, y + 9.0);
+    doc.setFontSize(7.3);
+    setInk(PALETTE.muted);
+    doc.text(tipsLines, MARGIN + 4.2, y + 11.2 + voLines.length * 3.25);
+  }
+
+  // =========================================================================
+  // COMPLETE 4 MONTH SCHEDULED CONTENT CALENDAR (EXACT SCHEDULED DATES + GAPS)
+  // =========================================================================
+  for (const monthMeta of CALENDAR_MONTHS) {
+    const monthEntries = CAMPAIGN_CALENDAR_DAYS.filter((d) => d.monthId === monthMeta.id);
+    const monthRunningTitle = `Content Calendar · ${monthMeta.fullLabel}`;
+
+    startNewPage(monthRunningTitle);
+
+    setFill(PALETTE.green);
+    doc.roundedRect(MARGIN, y, CONTENT_W, 17.5, 2.2, 2.2, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.8);
+    setInk(PALETTE.gold);
+    doc.text(toPdfText(`${monthMeta.fullLabel.toUpperCase()} · ${monthMeta.dateSpanLabel.toUpperCase()}`), MARGIN + 4.5, y + 6.8);
+
+    setInk(PALETTE.surface);
+    drawRightText(
+      `${monthEntries.length} Scheduled Posts`,
+      PAGE_W - MARGIN - 4.5,
+      y + 6.8,
+      7.7,
+      'bold'
+    );
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.7);
+    setInk([226, 234, 230]);
+    doc.text(
+      toPdfText(
+        `Focus: ${monthMeta.themeNote} · Open dates between posts remain clear for flexible Micro Influencer Collabs`
+      ),
+      MARGIN + 4.5,
+      y + 12.8
+    );
+    y += 20.5;
+
+    for (const entry of monthEntries) {
+      const descLines = splitLines(entry.reelDescription, CONTENT_W - 9, 7.4, 'helvetica', 'normal');
+      const metaParts = [
+        `Location: ${entry.locationIntegration}`,
+        entry.isSavedReference ? 'Saved Instagram Reference' : '',
+        entry.paidRecommendation ? `Paid: ${entry.paidRecommendation}` : '',
+        entry.strategicNote ? `Note: ${entry.strategicNote}` : '',
+      ].filter(Boolean);
+      const metaLines = splitLines(metaParts.join(' · '), CONTENT_W - 9, 7.0, 'helvetica', 'bold');
+      const cardH = 12.2 + descLines.length * 3.2 + metaLines.length * 3.05;
+
+      ensureSpace(cardH + 2.0, monthRunningTitle);
+
+      setFill(entry.isSavedReference ? PALETTE.bronzeSoft : PALETTE.surface);
+      setDraw(entry.isSavedReference ? [216, 194, 168] : PALETTE.border);
+      doc.setLineWidth(0.28);
+      doc.roundedRect(MARGIN, y, CONTENT_W, cardH, 1.6, 1.6, 'FD');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.4);
+      setInk(PALETTE.bronze);
+      const badgeLabel = entry.isSavedReference
+        ? `${entry.displayDate} (${entry.shortWeekday}) · ${entry.formatCode} · SAVED REF`
+        : `${entry.displayDate} (${entry.shortWeekday}) · ${entry.formatCode}`;
+      doc.text(toPdfText(badgeLabel), MARGIN + 4.0, y + 4.5);
+
+      setInk(PALETTE.muted);
+      drawRightText(`${entry.pillar} · ${entry.postTime}`, PAGE_W - MARGIN - 4.0, y + 4.5, 7.0, 'normal');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.4);
+      setInk(PALETTE.green);
+      doc.text(toPdfText(entry.title), MARGIN + 4.0, y + 8.6);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.4);
+      setInk(PALETTE.ink);
+      doc.text(descLines, MARGIN + 4.0, y + 12.3);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.0);
+      setInk(PALETTE.green);
+      doc.text(metaLines, MARGIN + 4.0, y + 12.8 + descLines.length * 3.2);
+
+      y += cardH + 1.8;
+    }
+  }
+
+  // =========================================================================
   // STAMP TOC PAGE NUMBERS + CLICKABLE LINKS & RUNNING FOOTER ON ALL PAGES
   // =========================================================================
   const totalPages = doc.getNumberOfPages();
@@ -1173,8 +1556,8 @@ export function buildProposalPdf(options: ProposalPdfOptions = {}): GeneratedPro
   for (const row of tocRowCoords) {
     const targetPage = chapterPages[row.id] ?? 2;
     setInk(PALETTE.bronze);
-    drawRightText(`Page ${targetPage}`, PAGE_W - MARGIN - 4, row.y + 6.7, 8.2, 'bold');
-    doc.link(MARGIN, row.y, CONTENT_W, 10.8, { pageNumber: targetPage });
+    drawRightText(`Page ${targetPage}`, PAGE_W - MARGIN - 4, row.y + 6.1, 8.0, 'bold');
+    doc.link(MARGIN, row.y, CONTENT_W, row.h, { pageNumber: targetPage });
   }
 
   for (let p = 1; p <= totalPages; p++) {

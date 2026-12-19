@@ -12,7 +12,7 @@ export const CALENDAR_MONTHS: readonly CalendarMonthMeta[] = [
     id: '2027-01',
     shortLabel: 'Jan 2027',
     fullLabel: 'January 2027',
-    dateSpanLabel: 'Jan 01 to Jan 31, 2027',
+    dateSpanLabel: 'Jan 01 to Jan 25, 2027',
     themeNote: '2027 Lock In, Saved Menu References, Workspace & Venue Positioning',
   },
   {
@@ -26,7 +26,7 @@ export const CALENDAR_MONTHS: readonly CalendarMonthMeta[] = [
     id: '2027-03',
     shortLabel: 'Mar 2027',
     fullLabel: 'March 2027',
-    dateSpanLabel: 'Mar 01 to Mar 31, 2027',
+    dateSpanLabel: 'Mar 01 to Mar 28, 2027',
     themeNote: 'Eid Celebrations, International Women Day, Jamming Sessions & University Push',
   },
 ];

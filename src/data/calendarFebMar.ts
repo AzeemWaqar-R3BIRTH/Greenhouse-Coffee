@@ -1,59 +1,5 @@
 import type { CalendarDayEntry } from '../types/calendar';
 
-function makeFebMarCollabSlot(params: {
-  dayNumber: number;
-  monthId: '2027-02' | '2027-03';
-  monthShort: 'Feb' | 'Mar';
-  isoDate: string;
-  weekdayName: string;
-  shortWeekday: string;
-  slotIndex: number;
-  title: string;
-  hook: string;
-  focusDetail: string;
-  strategicNote?: string;
-  postTime?: string;
-}): CalendarDayEntry {
-  const padded = String(params.dayNumber).padStart(2, '0');
-  return {
-    dayNumber: params.dayNumber,
-    monthId: params.monthId,
-    monthShort: params.monthShort,
-    shortDateLabel: `${params.monthShort} ${padded}`,
-    isoDate: params.isoDate,
-    displayDate: `${params.monthShort} ${padded}, 2027`,
-    weekdayName: params.weekdayName,
-    shortWeekday: params.shortWeekday,
-    format: 'collab',
-    formatCode: `COLLAB ${String(params.slotIndex).padStart(2, '0')}`,
-    formatLabel: 'Micro Influencer Collab & Stories Window',
-    pillar: 'Community & Brand Trust',
-    categoryTag: 'Influencer Marketing / Brand Awareness',
-    branchFocus: 'Both Branches (Maskan & Jauhar)',
-    audienceSegment: 'Karachi Food, Lifestyle & University Creators',
-    title: params.title,
-    hook: params.hook,
-    reelDescription: `${params.focusDetail} Micro influencer collaborations will be integrated throughout the campaign on alternative dates between planned brand content pieces.`,
-    shotList: [
-      'Collaborate with Karachi based food, lifestyle and university creators.',
-      'Prioritize audience relevance, local following and engagement quality over follower count alone.',
-      'Arrange authentic product experiences and encourage creators to showcase the actual café atmosphere.',
-      'Use Instagram Collab posts wherever possible and repurpose approved creator content subject to permissions.',
-    ],
-    marketingBenefits: [
-      'Extends brand reach beyond existing followers.',
-      'Builds third party credibility and social proof.',
-      'Introduces the café to relevant local communities.',
-      'Creates additional content assets for marketing campaigns.',
-    ],
-    captionAngle: 'Experience Greenhouse for yourself. Visit us and discover your new favourite.',
-    locationIntegration:
-      'Every collaboration should tag the specific outlet, add its location and provide clear visit information.',
-    audioCue: 'Natural creator narration + subtle café ambience and trending local audio',
-    postTime: params.postTime ?? '6:30 PM',
-    strategicNote: params.strategicNote,
-  };
-}
 
 export const FEB_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
   {
@@ -95,18 +41,6 @@ export const FEB_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Epic cinematic build up transitioning cleanly into each final product shot reveal',
     postTime: '6:30 PM',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 2,
-    monthId: '2027-02',
-    monthShort: 'Feb',
-    isoDate: '2027-02-02',
-    weekdayName: 'Tuesday',
-    shortWeekday: 'Tue',
-    slotIndex: 18,
-    title: 'Greenhouse Community Collaborations · February Kickoff',
-    hook: 'Local lifestyle creator visiting Greenhouse for weekday specialty pours.',
-    focusDetail: 'Alternate day creator collaboration kicking off February awareness.',
-  }),
   {
     dayNumber: 3,
     monthId: '2027-02',
@@ -264,18 +198,6 @@ export const FEB_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     paidRecommendation:
       'Run localized Meta Ads across multiple advertisement variations tailored to different local audience segments near both branches.',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 7,
-    monthId: '2027-02',
-    monthShort: 'Feb',
-    isoDate: '2027-02-07',
-    weekdayName: 'Sunday',
-    shortWeekday: 'Sun',
-    slotIndex: 19,
-    title: 'Greenhouse Community Collaborations · Ramadan Preview',
-    hook: 'Local creator previewing cozy Ramadan evening seating and specialty pours.',
-    focusDetail: 'Alternate day creator collaboration reinforcing the Ramadan campaign launch.',
-  }),
   {
     dayNumber: 8,
     monthId: '2027-02',
@@ -437,18 +359,6 @@ export const FEB_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Companion Story graphic features a subtle appreciation poll sticker',
     postTime: '5:30 PM',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 12,
-    monthId: '2027-02',
-    monthShort: 'Feb',
-    isoDate: '2027-02-12',
-    weekdayName: 'Friday',
-    shortWeekday: 'Fri',
-    slotIndex: 20,
-    title: 'Greenhouse Community Collaborations · Coffee Catchup',
-    hook: 'Local creator sharing a wholesome coffee catchup with their sibling or best friend.',
-    focusDetail: 'Alternate day creator collaboration bridging the countdown and Brand Story reel.',
-  }),
   {
     dayNumber: 13,
     monthId: '2027-02',
@@ -692,33 +602,6 @@ export const FEB_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     postTime: '5:30 PM',
     isSavedReference: true,
   },
-  makeFebMarCollabSlot({
-    dayNumber: 20,
-    monthId: '2027-02',
-    monthShort: 'Feb',
-    isoDate: '2027-02-20',
-    weekdayName: 'Saturday',
-    shortWeekday: 'Sat',
-    slotIndex: 21,
-    title: "Greenhouse Community Collaborations (Women's Day Moved to 8 March)",
-    hook: "Weekend creator collab window · Women's Day Campaign moved to 8 March 2027.",
-    focusDetail:
-      "International Women's Day is observed on 8 March, so the warm mother, daughter, sister, wife and friend reel with special discount has been aligned to 8 March 2027; this date carries a local micro influencer collaboration.",
-    strategicNote:
-      "Calendar Correction: International Women's Day is observed on 8 March. Move this campaign to 8 March 2027.",
-  }),
-  makeFebMarCollabSlot({
-    dayNumber: 21,
-    monthId: '2027-02',
-    monthShort: 'Feb',
-    isoDate: '2027-02-21',
-    weekdayName: 'Sunday',
-    shortWeekday: 'Sun',
-    slotIndex: 22,
-    title: 'Greenhouse Community Collaborations · Sunday Ramadan',
-    hook: 'Karachi lifestyle creator capturing relaxed Sunday post Iftar coffee catchups.',
-    focusDetail: 'Alternate day creator collaboration driving weekend evening visits.',
-  }),
   {
     dayNumber: 22,
     monthId: '2027-02',
@@ -757,18 +640,6 @@ export const FEB_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Trending slow motion heartbroken meme audio cutting to polite packaging sound',
     postTime: '6:30 PM',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 23,
-    monthId: '2027-02',
-    monthShort: 'Feb',
-    isoDate: '2027-02-23',
-    weekdayName: 'Tuesday',
-    shortWeekday: 'Tue',
-    slotIndex: 23,
-    title: 'Greenhouse Community Collaborations · Dessert Tasting',
-    hook: 'Food creator testing our freshest cakes and signature slices.',
-    focusDetail: 'Alternate day creator feature riding the dessert momentum from 22 February.',
-  }),
   {
     dayNumber: 24,
     monthId: '2027-02',
@@ -807,18 +678,6 @@ export const FEB_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Smooth sophisticated jazz interrupted by a cheeky beat drop and fork clink',
     postTime: '7:00 PM',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 25,
-    monthId: '2027-02',
-    monthShort: 'Feb',
-    isoDate: '2027-02-25',
-    weekdayName: 'Thursday',
-    shortWeekday: 'Thu',
-    slotIndex: 24,
-    title: 'Greenhouse Community Collaborations · Late Ramadan',
-    hook: 'Local creator sharing their favourite late night drink at Greenhouse.',
-    focusDetail: 'Alternate day micro influencer slot ahead of weekend menu showcase.',
-  }),
   {
     dayNumber: 26,
     monthId: '2027-02',
@@ -846,18 +705,6 @@ export const FEB_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     postTime: '5:30 PM',
     isSavedReference: true,
   },
-  makeFebMarCollabSlot({
-    dayNumber: 27,
-    monthId: '2027-02',
-    monthShort: 'Feb',
-    isoDate: '2027-02-27',
-    weekdayName: 'Saturday',
-    shortWeekday: 'Sat',
-    slotIndex: 25,
-    title: 'Greenhouse Community Collaborations · Pre Eid Weekend',
-    hook: 'Saturday night coffee run captured by a Karachi creator.',
-    focusDetail: 'Alternate day creator visit bridging February menu posts and Eid countdown.',
-  }),
   {
     dayNumber: 28,
     monthId: '2027-02',
@@ -940,18 +787,6 @@ export const MAR_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Dreamy acoustic ambient track with soft city sounds fading into calm café hum',
     postTime: '6:00 PM',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 2,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-02',
-    weekdayName: 'Tuesday',
-    shortWeekday: 'Tue',
-    slotIndex: 26,
-    title: 'Greenhouse Community Collaborations · March Kickoff',
-    hook: 'Local lifestyle creator showcasing their calm city escape at Greenhouse.',
-    focusDetail: 'Alternate day creator collaboration reinforcing March awareness.',
-  }),
   {
     dayNumber: 3,
     monthId: '2027-03',
@@ -991,18 +826,6 @@ export const MAR_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Snappy kitchen prep sounds building into rich espresso pour beat drop',
     postTime: '5:30 PM',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 4,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-04',
-    weekdayName: 'Thursday',
-    shortWeekday: 'Thu',
-    slotIndex: 27,
-    title: 'Greenhouse Community Collaborations · Pre Eid Tasting',
-    hook: 'Karachi foodie previewing Eid gift boxes and coffee combos.',
-    focusDetail: 'Alternate day creator collab warming up audiences for the 5 March Eid campaign.',
-  }),
   {
     dayNumber: 5,
     monthId: '2027-03',
@@ -1046,18 +869,6 @@ export const MAR_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     paidRecommendation:
       'Prepare separate Meta advertisement variations distinguishing home delivery Eid bundles from dine in family visits.',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 6,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-06',
-    weekdayName: 'Saturday',
-    shortWeekday: 'Sat',
-    slotIndex: 28,
-    title: 'Greenhouse Community Collaborations · Pre Eid Night',
-    hook: 'Local creator recharging with iced coffee during late night Eid shopping.',
-    focusDetail: 'Alternate day creator collab tying Greenhouse into bustling pre Eid nights.',
-  }),
   {
     dayNumber: 7,
     monthId: '2027-03',
@@ -1245,18 +1056,6 @@ export const MAR_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     postTime: '6:30 PM',
     strategicNote: 'Confirm Eid holiday scheduling against official Pakistan moon sighting.',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 12,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-12',
-    weekdayName: 'Friday',
-    shortWeekday: 'Fri',
-    slotIndex: 29,
-    title: 'Greenhouse Community Collaborations · Eid Weekend',
-    hook: 'Karachi creators celebrating Eid coffee reunions at Greenhouse.',
-    focusDetail: 'Alternate day creator collaboration extending Eid holiday footfall.',
-  }),
   {
     dayNumber: 13,
     monthId: '2027-03',
@@ -1360,18 +1159,6 @@ export const MAR_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Crisp ceramic plate drop SFX snapping into rhythmic reveal beats',
     postTime: '6:30 PM',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 16,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-16',
-    weekdayName: 'Tuesday',
-    shortWeekday: 'Tue',
-    slotIndex: 30,
-    title: 'Greenhouse Community Collaborations · Mid March',
-    hook: 'Local creator teasing tomorrow interactive phone battery discount promotion.',
-    focusDetail: 'Alternate day creator collaboration building curiosity for 17 March.',
-  }),
   {
     dayNumber: 17,
     monthId: '2027-03',
@@ -1414,18 +1201,6 @@ export const MAR_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     strategicNote:
       'Establish a fixed discount table, maximum discount, minimum purchase requirement and redemption conditions before launching the campaign.',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 18,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-18',
-    weekdayName: 'Thursday',
-    shortWeekday: 'Thu',
-    slotIndex: 31,
-    title: 'Greenhouse Community Collaborations · Battery Challenge UGC',
-    hook: 'Live Stories of guests unlocking battery discounts + creator drop in.',
-    focusDetail: 'Alternate day UGC and creator feature amplifying the 17 March battery campaign.',
-  }),
   {
     dayNumber: 19,
     monthId: '2027-03',
@@ -1495,18 +1270,6 @@ export const MAR_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     postTime: '7:00 PM',
     isSavedReference: true,
   },
-  makeFebMarCollabSlot({
-    dayNumber: 21,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-21',
-    weekdayName: 'Sunday',
-    shortWeekday: 'Sun',
-    slotIndex: 32,
-    title: 'Greenhouse Community Collaborations · Jamming Recap',
-    hook: 'Creator recap clips from live acoustic night + chill Sunday coffee Stories.',
-    focusDetail: 'Alternate day creator collaboration extending buzz from Jamming Sessions.',
-  }),
   {
     dayNumber: 22,
     monthId: '2027-03',
@@ -1629,18 +1392,6 @@ export const MAR_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Fast upbeat modern groove with snappy pop SFX on every on screen slang line',
     postTime: '7:00 PM',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 25,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-25',
-    weekdayName: 'Thursday',
-    shortWeekday: 'Thu',
-    slotIndex: 33,
-    title: 'Greenhouse Community Collaborations · Campus Creator',
-    hook: 'University student creator sharing their post class coffee stop.',
-    focusDetail: 'Alternate day campus creator feature priming students ahead of the 26 March campaign.',
-  }),
   {
     dayNumber: 26,
     monthId: '2027-03',
@@ -1685,18 +1436,6 @@ export const MAR_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     paidRecommendation:
       "This concept is suitable for a localized Meta Ads campaign targeting university students and young adults within the relevant branch's service area.",
   },
-  makeFebMarCollabSlot({
-    dayNumber: 27,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-27',
-    weekdayName: 'Saturday',
-    shortWeekday: 'Sat',
-    slotIndex: 34,
-    title: 'Greenhouse Community Collaborations · Coffee Tasting',
-    hook: 'Coffee enthusiast creator tasting single origin and signature pours.',
-    focusDetail: 'Alternate day creator collaboration leading into our coffee flavour history feature.',
-  }),
   {
     dayNumber: 28,
     monthId: '2027-03',
@@ -1739,40 +1478,4 @@ export const MAR_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     strategicNote:
       'Verify the history, origin and flavour claims against the exact coffee or ingredient being featured.',
   },
-  makeFebMarCollabSlot({
-    dayNumber: 29,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-29',
-    weekdayName: 'Monday',
-    shortWeekday: 'Mon',
-    slotIndex: 35,
-    title: 'Greenhouse Community Collaborations · Late March',
-    hook: 'Local creator sharing their favourite March drink discovery.',
-    focusDetail: 'Alternate day creator collaboration sustaining end of quarter momentum.',
-  }),
-  makeFebMarCollabSlot({
-    dayNumber: 30,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-30',
-    weekdayName: 'Tuesday',
-    shortWeekday: 'Tue',
-    slotIndex: 36,
-    title: 'Greenhouse Community Collaborations · Jamming Teaser',
-    hook: 'Next bi weekly Jamming Session announcement & community reposts.',
-    focusDetail: 'Alternate day creator and Story push keeping event momentum rolling into April.',
-  }),
-  makeFebMarCollabSlot({
-    dayNumber: 31,
-    monthId: '2027-03',
-    monthShort: 'Mar',
-    isoDate: '2027-03-31',
-    weekdayName: 'Wednesday',
-    shortWeekday: 'Wed',
-    slotIndex: 37,
-    title: 'Greenhouse Community Collaborations · Quarter Highlights',
-    hook: 'Celebrating four months of comedy, craft, Jamming nights and community.',
-    focusDetail: 'Quarter end Story montage celebrating top performing reels and teasing April specials.',
-  }),
 ];

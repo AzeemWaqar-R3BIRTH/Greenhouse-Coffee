@@ -21,49 +21,64 @@ import {
 
 const FORBIDDEN_PUNCTUATION_RE = /[-_–—]/;
 
-test('4-month calendar covers exact 97 consecutive days from Dec 25, 2026 to Mar 31, 2027 with aligned UTC weekdays', () => {
-  assert.equal(CAMPAIGN_CALENDAR_DAYS.length, 97);
+const EXPECTED_SCHEDULED_DATES = [
+  // December 2026 (gap: Dec 27)
+  '2026-12-25', '2026-12-26', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31',
+  // January 2027 (gaps: Jan 2, 4, 6, 12, 14, 16, 18, 20, 22, 24, 26..31)
+  '2027-01-01', '2027-01-03', '2027-01-05', '2027-01-07', '2027-01-08', '2027-01-09',
+  '2027-01-10', '2027-01-11', '2027-01-13', '2027-01-15', '2027-01-17', '2027-01-19',
+  '2027-01-21', '2027-01-23', '2027-01-25',
+  // February 2027 (gaps: Feb 2, 7, 12, 20, 21, 23, 25, 27)
+  '2027-02-01', '2027-02-03', '2027-02-04', '2027-02-05', '2027-02-06', '2027-02-08',
+  '2027-02-09', '2027-02-10', '2027-02-11', '2027-02-13', '2027-02-14', '2027-02-15',
+  '2027-02-16', '2027-02-17', '2027-02-18', '2027-02-19', '2027-02-22', '2027-02-24',
+  '2027-02-26', '2027-02-28',
+  // March 2027 (gaps: Mar 2, 4, 6, 12, 16, 18, 21, 25, 27, 29..31)
+  '2027-03-01', '2027-03-03', '2027-03-05', '2027-03-07', '2027-03-08', '2027-03-09',
+  '2027-03-10', '2027-03-11', '2027-03-13', '2027-03-14', '2027-03-15', '2027-03-17',
+  '2027-03-19', '2027-03-20', '2027-03-22', '2027-03-23', '2027-03-24', '2027-03-26',
+  '2027-03-28',
+] as const;
+
+test('4-month calendar follows exact 60 scheduled dates with intentional gaps and aligned UTC weekdays', () => {
+  assert.equal(CAMPAIGN_CALENDAR_DAYS.length, 60);
+  assert.deepEqual(
+    CAMPAIGN_CALENDAR_DAYS.map((d) => d.isoDate),
+    [...EXPECTED_SCHEDULED_DATES]
+  );
 
   const weekdayFormatter = new Intl.DateTimeFormat('en-US', {
     weekday: 'long',
     timeZone: 'UTC',
   });
 
-  const startUtc = Date.UTC(2026, 11, 25); // Dec 25, 2026 (Friday)
-
-  CAMPAIGN_CALENDAR_DAYS.forEach((entry, idx) => {
-    const dt = new Date(startUtc + idx * 86_400_000);
-    const yyyy = dt.getUTCFullYear();
-    const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
-    const dd = String(dt.getUTCDate()).padStart(2, '0');
-    const expectedIso = `${yyyy}-${mm}-${dd}`;
-    const expectedMonthId = `${yyyy}-${mm}`;
-
-    assert.equal(entry.isoDate, expectedIso);
-    assert.equal(entry.monthId, expectedMonthId);
-    assert.equal(entry.dayNumber, dt.getUTCDate());
+  for (const entry of CAMPAIGN_CALENDAR_DAYS) {
+    const [yyyy, mm, dd] = entry.isoDate.split('-').map(Number);
+    const dt = new Date(Date.UTC(yyyy, mm - 1, dd));
+    assert.equal(entry.dayNumber, dd);
+    assert.equal(entry.monthId, `${yyyy}-${String(mm).padStart(2, '0')}`);
 
     const expectedWeekday = weekdayFormatter.format(dt);
     assert.equal(
       entry.weekdayName,
       expectedWeekday,
-      `Weekday mismatch on ${expectedIso}: expected ${expectedWeekday}, got ${entry.weekdayName}`
+      `Weekday mismatch on ${entry.isoDate}: expected ${expectedWeekday}, got ${entry.weekdayName}`
     );
-  });
+  }
 
-  assert.equal(getDaysForMonth(CAMPAIGN_CALENDAR_DAYS, '2026-12').length, 7);
-  assert.equal(getDaysForMonth(CAMPAIGN_CALENDAR_DAYS, '2027-01').length, 31);
-  assert.equal(getDaysForMonth(CAMPAIGN_CALENDAR_DAYS, '2027-02').length, 28);
-  assert.equal(getDaysForMonth(CAMPAIGN_CALENDAR_DAYS, '2027-03').length, 31);
+  assert.equal(getDaysForMonth(CAMPAIGN_CALENDAR_DAYS, '2026-12').length, 6);
+  assert.equal(getDaysForMonth(CAMPAIGN_CALENDAR_DAYS, '2027-01').length, 15);
+  assert.equal(getDaysForMonth(CAMPAIGN_CALENDAR_DAYS, '2027-02').length, 20);
+  assert.equal(getDaysForMonth(CAMPAIGN_CALENDAR_DAYS, '2027-03').length, 19);
 });
 
 test('All amended Dec 2026 through Mar 2027 concepts, Saved Instagram References, and Roman Urdu lines exist on exact dates', () => {
   const counts = summarizeCalendarCounts(CAMPAIGN_CALENDAR_DAYS);
-  assert.equal(counts.totalDays, 97);
-  assert.equal(counts.reels + counts.statics + counts.campaigns + counts.collabs, 97);
+  assert.equal(counts.scheduledPosts, 60);
+  assert.equal(counts.openGapDays, 37);
+  assert.equal(counts.reels, 42);
+  assert.equal(counts.statics, 12);
   assert.equal(counts.campaigns, 6);
-  assert.ok(counts.reels >= 40);
-  assert.ok(counts.statics >= 12);
 
   const byIso = new Map(CAMPAIGN_CALENDAR_DAYS.map((d) => [d.isoDate, d]));
 
@@ -88,6 +103,23 @@ test('All amended Dec 2026 through Mar 2027 concepts, Saved Instagram References
     assert.ok(entry?.reelDescription.includes('Follow the saved Instagram reference.'));
   }
   assert.ok(byIso.get('2027-01-13')?.reelDescription.includes("Retain the original reference's location guidance."));
+
+  // Verify gap dates have NO invented filler entries
+  for (const gapIso of [
+    '2026-12-27',
+    '2027-01-02',
+    '2027-01-04',
+    '2027-01-26',
+    '2027-01-31',
+    '2027-02-02',
+    '2027-02-20',
+    '2027-02-21',
+    '2027-03-02',
+    '2027-03-29',
+    '2027-03-31',
+  ]) {
+    assert.equal(byIso.get(gapIso), undefined, `Gap date ${gapIso} must remain unscheduled`);
+  }
 
   // December 2026
   assert.equal(byIso.get('2026-12-25')?.title, 'How Would You Like to Pay?');
@@ -139,7 +171,6 @@ test('All amended Dec 2026 through Mar 2027 concepts, Saved Instagram References
   assert.equal(byIso.get('2027-02-15')?.title, "No Partner? No Problem. We've Got You!");
   assert.equal(byIso.get('2027-02-17')?.title, 'A Place to Pause, Connect and Unwind');
   assert.equal(byIso.get('2027-02-18')?.title, 'Gen Z When Life Gets a Little Too Real');
-  assert.ok(byIso.get('2027-02-20')?.strategicNote?.includes('8 March 2027'));
   assert.equal(byIso.get('2027-02-22')?.title, 'When a Customer Orders the Cake You Were Saving for Later');
   assert.equal(byIso.get('2027-02-24')?.title, "I Don't Even Like Sugar!");
   assert.equal(byIso.get('2027-02-28')?.title, '10 Days Until Eid!');
@@ -166,34 +197,49 @@ test('All amended Dec 2026 through Mar 2027 concepts, Saved Instagram References
   assert.equal(byIso.get('2027-03-28')?.title, 'The Story Behind Your Favourite Coffee Flavour');
 });
 
-test('Monday-first monthly matrices align exact leading and trailing days for all 4 months', () => {
+test('Monday-first monthly matrices align exact leading/trailing days and expose open gap cells', () => {
   const decMatrix = buildMonthCalendarMatrix(CAMPAIGN_CALENDAR_DAYS, '2026-12');
   assert.equal(decMatrix.length, 2); // Dec 25 (Fri) -> Dec 31 (Thu)
   assert.equal(decMatrix[0][4].day?.isoDate, '2026-12-25');
+  assert.equal(decMatrix[0][6].isoDate, '2026-12-27');
+  assert.equal(decMatrix[0][6].day, null); // Intentional gap on Dec 27
   assert.equal(decMatrix[1][3].day?.isoDate, '2026-12-31');
 
   const janMatrix = buildMonthCalendarMatrix(CAMPAIGN_CALENDAR_DAYS, '2027-01');
   assert.equal(janMatrix.length, 5); // Jan 1 (Fri) -> Jan 31 (Sun)
   assert.equal(janMatrix[0][4].day?.isoDate, '2027-01-01');
-  assert.equal(janMatrix[4][6].day?.isoDate, '2027-01-31');
+  assert.equal(janMatrix[0][5].isoDate, '2027-01-02');
+  assert.equal(janMatrix[0][5].day, null); // Intentional gap on Jan 2
+  assert.equal(janMatrix[4][6].isoDate, '2027-01-31');
+  assert.equal(janMatrix[4][6].day, null); // Intentional gap on Jan 31
 
   const febMatrix = buildMonthCalendarMatrix(CAMPAIGN_CALENDAR_DAYS, '2027-02');
   assert.equal(febMatrix.length, 4); // Feb 1 (Mon) -> Feb 28 (Sun)
   assert.equal(febMatrix[0][0].day?.isoDate, '2027-02-01');
+  assert.equal(febMatrix[2][5].isoDate, '2027-02-20');
+  assert.equal(febMatrix[2][5].day, null);
+  assert.equal(febMatrix[2][5].gapNote, "Women's Day moved to Mar 08");
   assert.equal(febMatrix[3][6].day?.isoDate, '2027-02-28');
 
   const marMatrix = buildMonthCalendarMatrix(CAMPAIGN_CALENDAR_DAYS, '2027-03');
   assert.equal(marMatrix.length, 5); // Mar 1 (Mon) -> Mar 31 (Wed)
   assert.equal(marMatrix[0][0].day?.isoDate, '2027-03-01');
-  assert.equal(marMatrix[4][2].day?.isoDate, '2027-03-31');
+  assert.equal(marMatrix[0][1].isoDate, '2027-03-02');
+  assert.equal(marMatrix[0][1].day, null); // Intentional gap on Mar 2
+  assert.equal(marMatrix[3][6].day?.isoDate, '2027-03-28');
+  assert.equal(marMatrix[4][2].isoDate, '2027-03-31');
+  assert.equal(marMatrix[4][2].day, null); // Intentional gap on Mar 31
 });
 
-test('adjacent day stepping crosses month boundaries seamlessly and filters work', () => {
+test('adjacent day stepping skips over gap dates seamlessly and filters work', () => {
   assert.equal(getAdjacentCalendarDay(CAMPAIGN_CALENDAR_DAYS, '2026-12-25', -1), null);
+  assert.equal(getAdjacentCalendarDay(CAMPAIGN_CALENDAR_DAYS, '2026-12-26', 1)?.isoDate, '2026-12-28');
   assert.equal(getAdjacentCalendarDay(CAMPAIGN_CALENDAR_DAYS, '2026-12-31', 1)?.isoDate, '2027-01-01');
-  assert.equal(getAdjacentCalendarDay(CAMPAIGN_CALENDAR_DAYS, '2027-01-31', 1)?.isoDate, '2027-02-01');
+  assert.equal(getAdjacentCalendarDay(CAMPAIGN_CALENDAR_DAYS, '2027-01-01', 1)?.isoDate, '2027-01-03');
+  assert.equal(getAdjacentCalendarDay(CAMPAIGN_CALENDAR_DAYS, '2027-01-25', 1)?.isoDate, '2027-02-01');
+  assert.equal(getAdjacentCalendarDay(CAMPAIGN_CALENDAR_DAYS, '2027-02-19', 1)?.isoDate, '2027-02-22');
   assert.equal(getAdjacentCalendarDay(CAMPAIGN_CALENDAR_DAYS, '2027-02-28', 1)?.isoDate, '2027-03-01');
-  assert.equal(getAdjacentCalendarDay(CAMPAIGN_CALENDAR_DAYS, '2027-03-31', 1), null);
+  assert.equal(getAdjacentCalendarDay(CAMPAIGN_CALENDAR_DAYS, '2027-03-28', 1), null);
 
   const campaignsInJauhar = CAMPAIGN_CALENDAR_DAYS.filter((d) =>
     matchesCalendarFilters(d, 'campaign', 'jauhar')

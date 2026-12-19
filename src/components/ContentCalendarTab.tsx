@@ -4,7 +4,6 @@ import {
   Film,
   Image as ImageIcon,
   Megaphone,
-  Users,
 } from 'lucide-react';
 import {
   CALENDAR_MONTHS,
@@ -53,7 +52,10 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
     [activeMonthId]
   );
 
-  const monthCounts = useMemo(() => summarizeCalendarCounts(monthDays), [monthDays]);
+  const monthCounts = useMemo(
+    () => summarizeCalendarCounts(monthDays, activeMonthId),
+    [monthDays, activeMonthId]
+  );
 
   const matrixRows = useMemo(
     () => buildMonthCalendarMatrix(CAMPAIGN_CALENDAR_DAYS, activeMonthId),
@@ -64,11 +66,10 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
     ReadonlyArray<{ id: CalendarFormatFilter; label: string }>
   >(
     () => [
-      { id: 'all', label: `All (${monthCounts.totalDays})` },
+      { id: 'all', label: `All Scheduled (${monthCounts.scheduledPosts})` },
       { id: 'reel', label: `Reels (${monthCounts.reels})` },
       { id: 'static', label: `Static (${monthCounts.statics})` },
       { id: 'campaign', label: `Paid Ads (${monthCounts.campaigns})` },
-      { id: 'collab', label: `Collabs (${monthCounts.collabs})` },
     ],
     [monthCounts]
   );
@@ -104,7 +105,7 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#093B32]/16">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7A522C]">
-              4 Month Content Strategy &amp; Execution Plan · Dec 25, 2026 to Mar 31, 2027
+              4 Month Content Strategy &amp; Execution Plan · Dec 25, 2026 to Mar 28, 2027
             </p>
             <h1
               id="heading-jan-2027-calendar"
@@ -113,9 +114,10 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
               Greenhouse Interactive Content Calendar
             </h1>
             <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#33433D]">
-              Switch between December 2026, January, February, and March 2027 and click any date to
-              open the full creative concept, execution plan, marketing benefits, CTA, location
-              integration, and strategic notes. Micro influencer collaborations fill alternate days.
+              Follows the exact scheduled timeline with intentional breathing room between posting
+              dates. Click any scheduled date to open the full creative concept, execution plan,
+              marketing benefits, CTA, location integration, and strategic notes; open gap dates
+              remain flexible for ongoing micro influencer collaborations.
             </p>
           </div>
 
@@ -219,15 +221,15 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
             data-cursor-theme="dark"
           >
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFCA28]">
-              Micro Influencer Slots
+              Open Gap Dates
             </p>
             <p className="mt-1 font-display text-2xl font-bold text-[#FAF8F4] tabular-nums">
-              {monthCounts.collabs}
+              {monthCounts.openGapDays}
               <span className="ml-1.5 font-mono text-xs font-medium text-[#FAF8F4]/72">
-                / {totalCounts.collabs} total
+                / {totalCounts.openGapDays} total
               </span>
             </p>
-            <p className="mt-0.5 text-xs text-[#FAF8F4]/78">Alternate day creator collabs</p>
+            <p className="mt-0.5 text-xs text-[#FAF8F4]/78">Breathing room &amp; flexible collabs</p>
           </div>
         </div>
 
@@ -292,8 +294,8 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
               {activeMonthMeta.fullLabel}
             </h2>
             <p className="text-xs text-[#4A5A54]">
-              {activeMonthMeta.dateSpanLabel} · {monthCounts.brandPosts} core drops &amp;{' '}
-              {monthCounts.collabs} collab {monthCounts.collabs === 1 ? 'window' : 'windows'}
+              {activeMonthMeta.dateSpanLabel} · {monthCounts.scheduledPosts} scheduled posts &amp;{' '}
+              {monthCounts.openGapDays} open gap {monthCounts.openGapDays === 1 ? 'date' : 'dates'}
             </p>
           </div>
 
@@ -312,13 +314,34 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
             {matrixRows.map((row, rowIndex) => (
               <div key={`${activeMonthId}-week-${rowIndex}`} className="grid grid-cols-7 gap-2.5">
                 {row.map((cell) => {
-                  if (!cell.day) {
+                  if (!cell.isoDate) {
                     return (
                       <div
                         key={cell.key}
                         aria-hidden="true"
-                        className="min-h-[144px] rounded-xl border border-[#093B32]/8 bg-[#F2EFE9]/55"
+                        className="min-h-[144px] rounded-xl border border-[#093B32]/6 bg-[#F2EFE9]/45"
                       />
+                    );
+                  }
+
+                  if (!cell.day) {
+                    return (
+                      <div
+                        key={cell.key}
+                        data-testid={`calendar-gap-${cell.isoDate}`}
+                        aria-label={`${cell.monthShort} ${String(cell.dayNumber).padStart(2, '0')} · Open gap date`}
+                        className="flex min-h-[144px] flex-col justify-between rounded-xl border border-dashed border-[#093B32]/16 bg-[#F6F3EC]/70 p-3 text-left"
+                      >
+                        <span className="font-mono text-xs font-semibold text-[#6E7D77] tabular-nums">
+                          <span className="text-[10px] uppercase tracking-[0.06em] mr-1">
+                            {cell.monthShort}
+                          </span>
+                          {String(cell.dayNumber).padStart(2, '0')}
+                        </span>
+                        <p className="text-[11px] leading-snug text-[#6E7D77]">
+                          {cell.gapNote ?? 'Open date'}
+                        </p>
+                      </div>
                     );
                   }
 
@@ -331,18 +354,14 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
                       ? 'border-[#C88A1E]/55 bg-[#FDF7E7] hover:bg-[#FAF0D6] hover:border-[#9E6B10]'
                       : day.format === 'reel'
                         ? 'border-[#093B32]/30 bg-[#EDF3F0]/75 hover:bg-[#E2ECE7] hover:border-[#093B32]'
-                        : day.format === 'static'
-                          ? 'border-[#7A522C]/30 bg-[#FBF6EE] hover:bg-[#F7EFE2] hover:border-[#7A522C]'
-                          : 'border-[#093B32]/12 bg-[#F7F5F0] hover:bg-[#EFECE4] hover:border-[#093B32]/35';
+                        : 'border-[#7A522C]/30 bg-[#FBF6EE] hover:bg-[#F7EFE2] hover:border-[#7A522C]';
 
                   const codeColorClass =
                     day.format === 'campaign'
                       ? 'text-[#9E6B10]'
                       : day.format === 'reel'
                         ? 'text-[#093B32]'
-                        : day.format === 'static'
-                          ? 'text-[#7A522C]'
-                          : 'text-[#5C6B65]';
+                        : 'text-[#7A522C]';
 
                   return (
                     <button
@@ -379,10 +398,8 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
                           <Megaphone className="w-3 h-3 text-[#9E6B10] shrink-0" />
                         ) : day.format === 'reel' ? (
                           <Film className="w-3 h-3 text-[#093B32] shrink-0" />
-                        ) : day.format === 'static' ? (
-                          <ImageIcon className="w-3 h-3 text-[#7A522C] shrink-0" />
                         ) : (
-                          <Users className="w-3 h-3 text-[#5C6B65] shrink-0" />
+                          <ImageIcon className="w-3 h-3 text-[#7A522C] shrink-0" />
                         )}
                       </div>
                     </button>
@@ -404,9 +421,7 @@ export function ContentCalendarTab({ onBackToProposal }: ContentCalendarTabProps
                 ? 'border-[#C88A1E]/50 bg-[#FDF7E7]'
                 : day.format === 'reel'
                   ? 'border-[#093B32]/28 bg-[#FAF8F4]'
-                  : day.format === 'static'
-                    ? 'border-[#7A522C]/28 bg-[#FBF6EE]'
-                    : 'border-[#093B32]/14 bg-[#FAF8F4]';
+                  : 'border-[#7A522C]/28 bg-[#FBF6EE]';
 
             return (
               <button

@@ -32,7 +32,7 @@ export const CLIENT_PROFILE = {
   websiteLabel: 'thegreenhouse.pk',
   websiteUrl: 'https://thegreenhouse.pk',
   proposalDate: 'December 2026',
-  confirmedMonthlyRetainerPkr: 400_000,
+  confirmedMonthlyRetainerPkr: 350_000,
   branches: [
     {
       name: 'Maskan, Gulshan e Iqbal',
@@ -108,7 +108,7 @@ export const PROPOSAL_CHAPTERS: ChapterMeta[] = [
     id: 'chapter-08',
     shortNavLabel: 'Investment',
     title: 'Investment, Monthly Deliverables & Order Your Growth Booking',
-    subtitle: 'Confirmed PKR 400,000 monthly scope, single column deliverables, and direct booking actions.',
+    subtitle: 'Confirmed PKR 350,000 monthly scope, single column deliverables, and direct booking actions.',
   },
 ];
 
@@ -296,7 +296,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     name: '12 Monthly Reels',
     shortName: '12 Monthly Reels',
     classification: 'GROWTH FOCUSED',
-    monthlyPricePkr: 135_000,
+    monthlyPricePkr: 120_000,
     deliverableSummary: '12 planned vertical videos every month across 6 commercial pillars',
     problemSolved:
       'Breaks the unpredictable 1K to 6K reel plateau and ends over reliance on 50% discount flyers.',
@@ -314,7 +314,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     name: '8 Static Posts',
     shortName: '8 Static Posts',
     classification: 'GROWTH FOCUSED',
-    monthlyPricePkr: 35_000,
+    monthlyPricePkr: 30_000,
     deliverableSummary: '8 saveable graphics and carousels monthly across 4 buying pillars',
     problemSolved:
       'Stops prospective visitors from abandoning their trip because menu prices, parking, or the 90 minute work policy are buried.',
@@ -332,7 +332,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     name: 'Social Media Management',
     shortName: 'Social Media Management',
     classification: 'FOUNDATIONAL',
-    monthlyPricePkr: 45_000,
+    monthlyPricePkr: 40_000,
     deliverableSummary: 'Complete content calendar, conversion copy, publishing & DM monitoring',
     problemSolved:
       'Eliminates irregular posting and slow inbox replies that silently lose birthday, shoot, and group seating bookings.',
@@ -350,7 +350,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     name: 'Performance Marketing',
     shortName: 'Performance Marketing',
     classification: 'GROWTH FOCUSED',
-    monthlyPricePkr: 60_000,
+    monthlyPricePkr: 50_000,
     deliverableSummary: 'Segmented Meta local radius campaigns & Google Search evaluation',
     problemSolved:
       'Overcomes the organic follower ceiling and stops wasted spend on broad, untracked post boosts outside Gulshan and Jauhar.',
@@ -368,7 +368,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     name: 'SEO & Local SEO',
     shortName: 'SEO & Local SEO',
     classification: 'FOUNDATIONAL',
-    monthlyPricePkr: 40_000,
+    monthlyPricePkr: 35_000,
     deliverableSummary: 'Technical site SEO plus active management of both Google Business Profiles',
     problemSolved:
       'Stops ready to visit Google Maps searchers in Gulshan and Jauhar from defaulting to nearby competitors.',
@@ -386,7 +386,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     name: 'AI SEO & GEO',
     shortName: 'AI SEO & GEO',
     classification: 'STRATEGIC EXPANSION',
-    monthlyPricePkr: 35_000,
+    monthlyPricePkr: 30_000,
     deliverableSummary: 'Crawlable FAQs & structured facility data for AI search recommendations',
     problemSolved:
       'Makes your parking, charging docks, accessible specialty pricing, and event hosting readable to AI assistants and generative search.',
@@ -404,7 +404,7 @@ export const CORE_SERVICES: CoreServiceItem[] = [
     name: 'Website Support & Conversion Care',
     shortName: 'Website Support',
     classification: 'FOUNDATIONAL',
-    monthlyPricePkr: 30_000,
+    monthlyPricePkr: 25_000,
     deliverableSummary: 'Live menu & policy updates, visit/event conversion paths & routine tech care',
     problemSolved:
       'Prevents paid ad clicks and Google search visitors from bouncing due to stale prices, broken links, or slow mobile loading.',

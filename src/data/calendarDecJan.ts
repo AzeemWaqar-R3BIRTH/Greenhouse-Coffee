@@ -1,59 +1,5 @@
 import type { CalendarDayEntry } from '../types/calendar';
 
-function makeCollabSlot(params: {
-  dayNumber: number;
-  monthId: '2026-12' | '2027-01';
-  monthShort: 'Dec' | 'Jan';
-  isoDate: string;
-  weekdayName: string;
-  shortWeekday: string;
-  slotIndex: number;
-  title: string;
-  hook: string;
-  focusDetail: string;
-  postTime?: string;
-}): CalendarDayEntry {
-  const year = params.monthId === '2026-12' ? '2026' : '2027';
-  const padded = String(params.dayNumber).padStart(2, '0');
-  return {
-    dayNumber: params.dayNumber,
-    monthId: params.monthId,
-    monthShort: params.monthShort,
-    shortDateLabel: `${params.monthShort} ${padded}`,
-    isoDate: params.isoDate,
-    displayDate: `${params.monthShort} ${padded}, ${year}`,
-    weekdayName: params.weekdayName,
-    shortWeekday: params.shortWeekday,
-    format: 'collab',
-    formatCode: `COLLAB ${String(params.slotIndex).padStart(2, '0')}`,
-    formatLabel: 'Micro Influencer Collab & Stories Window',
-    pillar: 'Community & Brand Trust',
-    categoryTag: 'Influencer Marketing / Brand Awareness',
-    branchFocus: 'Both Branches (Maskan & Jauhar)',
-    audienceSegment: 'Karachi Food, Lifestyle & University Creators',
-    title: params.title,
-    hook: params.hook,
-    reelDescription: `${params.focusDetail} Collaborate with relevant micro influencers and local content creators to introduce Greenhouse to new audiences through authentic experiences.`,
-    shotList: [
-      'Identify Karachi based food, lifestyle and university creators.',
-      'Prioritize audience relevance and engagement quality over follower count alone.',
-      'Invite creators to experience the menu and ambience.',
-      'Encourage authentic reviews rather than scripted endorsements.',
-      'Publish collaboration reels and Stories on mutually agreed dates.',
-    ],
-    marketingBenefits: [
-      'Extends brand reach beyond existing followers.',
-      'Builds third party credibility and social proof.',
-      'Introduces the café to relevant local communities.',
-      'Creates additional promotional assets, subject to creator permissions.',
-    ],
-    captionAngle: 'Experience Greenhouse for yourself. Visit us and discover your new favourite.',
-    locationIntegration:
-      'Every collaboration should tag the specific outlet, add its location and provide clear visit information.',
-    audioCue: 'Authentic creator voiceover + natural café ambience and trending local audio',
-    postTime: params.postTime ?? '6:30 PM',
-  };
-}
 
 export const DEC_2026_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
   {
@@ -129,19 +75,6 @@ export const DEC_2026_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Warm cinematic winter acoustic track layered with gentle table laughter and ceramic clinks',
     postTime: '7:30 PM',
   },
-  makeCollabSlot({
-    dayNumber: 27,
-    monthId: '2026-12',
-    monthShort: 'Dec',
-    isoDate: '2026-12-27',
-    weekdayName: 'Sunday',
-    shortWeekday: 'Sun',
-    slotIndex: 1,
-    title: 'Greenhouse Community Collaborations · Winter Weekend',
-    hook: 'Local Karachi creator sharing cozy winter coffee vibes and Sunday table energy.',
-    focusDetail: 'Alternate day micro influencer slot capturing weekend winter outings.',
-    postTime: '7:00 PM',
-  }),
   {
     dayNumber: 28,
     monthId: '2026-12',
@@ -465,18 +398,6 @@ export const JAN_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
       ],
     },
   },
-  makeCollabSlot({
-    dayNumber: 2,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-02',
-    weekdayName: 'Saturday',
-    shortWeekday: 'Sat',
-    slotIndex: 2,
-    title: 'Greenhouse Community Collaborations · First Weekend',
-    hook: 'Local creator weekend review showcasing signature cups and cozy booths.',
-    focusDetail: 'Alternate day micro influencer slot driving first weekend discovery.',
-  }),
   {
     dayNumber: 3,
     monthId: '2027-01',
@@ -504,19 +425,6 @@ export const JAN_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     postTime: '7:00 PM',
     isSavedReference: true,
   },
-  makeCollabSlot({
-    dayNumber: 4,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-04',
-    weekdayName: 'Monday',
-    shortWeekday: 'Mon',
-    slotIndex: 3,
-    title: 'Greenhouse Community Collaborations · Workspace Drop',
-    hook: 'Freelancer and university creator sharing their Monday work session at Greenhouse.',
-    focusDetail: 'Alternate day campus and remote work micro influencer feature.',
-    postTime: '1:00 PM',
-  }),
   {
     dayNumber: 5,
     monthId: '2027-01',
@@ -556,18 +464,6 @@ export const JAN_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     strategicNote:
       'The bike promise must be approved by management before publishing. Alternatively, use a smaller reward.',
   },
-  makeCollabSlot({
-    dayNumber: 6,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-06',
-    weekdayName: 'Wednesday',
-    shortWeekday: 'Wed',
-    slotIndex: 4,
-    title: 'Greenhouse Community Collaborations · Midweek Stories',
-    hook: '24 hour check in on the 10K bike bet + local coffee creator visit.',
-    focusDetail: 'Alternate day creator collab paired with playful Story check ins driving extra likes.',
-  }),
   {
     dayNumber: 7,
     monthId: '2027-01',
@@ -741,18 +637,6 @@ export const JAN_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Heavy tired sigh followed by a bright playful chime transition on the first bite',
     postTime: '6:00 PM',
   },
-  makeCollabSlot({
-    dayNumber: 12,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-12',
-    weekdayName: 'Tuesday',
-    shortWeekday: 'Tue',
-    slotIndex: 5,
-    title: 'Greenhouse Community Collaborations · Mid Month Tasting',
-    hook: 'Karachi food creator trying our signature coffee and dessert lineup.',
-    focusDetail: 'Alternate day creator collaboration expanding mid month non follower reach.',
-  }),
   {
     dayNumber: 13,
     monthId: '2027-01',
@@ -781,18 +665,6 @@ export const JAN_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     postTime: '6:00 PM',
     isSavedReference: true,
   },
-  makeCollabSlot({
-    dayNumber: 14,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-14',
-    weekdayName: 'Thursday',
-    shortWeekday: 'Thu',
-    slotIndex: 6,
-    title: 'Greenhouse Community Collaborations · Ambience Feature',
-    hook: 'Behind the scenes creator visit and real customer reviews on Stories.',
-    focusDetail: 'Alternate day micro influencer slot spotlighting evening lighting and seating comfort.',
-  }),
   {
     dayNumber: 15,
     monthId: '2027-01',
@@ -829,18 +701,6 @@ export const JAN_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Trending AI voiceover cue dropping into deadpan ambient counter sound',
     postTime: '7:00 PM',
   },
-  makeCollabSlot({
-    dayNumber: 16,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-16',
-    weekdayName: 'Saturday',
-    shortWeekday: 'Sat',
-    slotIndex: 7,
-    title: 'Greenhouse Community Collaborations · Saturday Night',
-    hook: 'Weekend dessert and espresso catchup filmed by a local Karachi lifestyle creator.',
-    focusDetail: 'Alternate day Saturday creator collab driving weekend footfall.',
-  }),
   {
     dayNumber: 17,
     monthId: '2027-01',
@@ -868,19 +728,6 @@ export const JAN_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     postTime: '7:30 PM',
     isSavedReference: true,
   },
-  makeCollabSlot({
-    dayNumber: 18,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-18',
-    weekdayName: 'Monday',
-    shortWeekday: 'Mon',
-    slotIndex: 8,
-    title: 'Greenhouse Community Collaborations · Study Sprint',
-    hook: 'University creator documenting an after hours study sprint at Greenhouse.',
-    focusDetail: 'Alternate day campus creator collaboration highlighting calm evening tables.',
-    postTime: '8:30 PM',
-  }),
   {
     dayNumber: 19,
     monthId: '2027-01',
@@ -919,18 +766,6 @@ export const JAN_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Friendly navigation voiceover over upbeat cruising acoustic beat',
     postTime: '5:45 PM',
   },
-  makeCollabSlot({
-    dayNumber: 20,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-20',
-    weekdayName: 'Wednesday',
-    shortWeekday: 'Wed',
-    slotIndex: 9,
-    title: 'Greenhouse Community Collaborations · Local Tasting',
-    hook: 'Local creator tasting flight + interactive barista Q&A Stories.',
-    focusDetail: 'Alternate day micro influencer slot driving warm DM conversations.',
-  }),
   {
     dayNumber: 21,
     monthId: '2027-01',
@@ -970,18 +805,6 @@ export const JAN_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Warm architectural Rhodes and cinematic string swell with gentle ambient room tone',
     postTime: '6:00 PM',
   },
-  makeCollabSlot({
-    dayNumber: 22,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-22',
-    weekdayName: 'Friday',
-    shortWeekday: 'Fri',
-    slotIndex: 10,
-    title: 'Greenhouse Community Collaborations · Friday Hangout',
-    hook: 'Group coffee outing captured by a local Karachi university creator.',
-    focusDetail: 'Alternate day creator collab ahead of the busy weekend window.',
-  }),
   {
     dayNumber: 23,
     monthId: '2027-01',
@@ -1018,18 +841,6 @@ export const JAN_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Playful sitcom bass groove with snappy whip pan cuts and comedic pause sting',
     postTime: '7:30 PM',
   },
-  makeCollabSlot({
-    dayNumber: 24,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-24',
-    weekdayName: 'Sunday',
-    shortWeekday: 'Sun',
-    slotIndex: 11,
-    title: 'Greenhouse Community Collaborations · Sunday Social',
-    hook: 'Relaxed Sunday evening coffee and dessert vlog by a local creator.',
-    focusDetail: 'Alternate day creator collab reinforcing weekend social positioning.',
-  }),
   {
     dayNumber: 25,
     monthId: '2027-01',
@@ -1068,76 +879,4 @@ export const JAN_2027_CALENDAR_DAYS: readonly CalendarDayEntry[] = [
     audioCue: 'Editorial neo soul beat drop splitting cleanly between the artists and their finished pours',
     postTime: '6:30 PM',
   },
-  makeCollabSlot({
-    dayNumber: 26,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-26',
-    weekdayName: 'Tuesday',
-    shortWeekday: 'Tue',
-    slotIndex: 12,
-    title: 'Greenhouse Community Collaborations · Dessert Pairing',
-    hook: 'Karachi dessert creator spotlighting favourite Greenhouse pairings.',
-    focusDetail: 'Alternate day creator collaboration extending late January menu discovery.',
-  }),
-  makeCollabSlot({
-    dayNumber: 27,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-27',
-    weekdayName: 'Wednesday',
-    shortWeekday: 'Wed',
-    slotIndex: 13,
-    title: 'Greenhouse Community Collaborations · Campus Study',
-    hook: 'University study vlog filmed inside quiet weekday booths.',
-    focusDetail: 'Alternate day campus creator visit with location stickers.',
-  }),
-  makeCollabSlot({
-    dayNumber: 28,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-28',
-    weekdayName: 'Thursday',
-    shortWeekday: 'Thu',
-    slotIndex: 14,
-    title: 'Greenhouse Community Collaborations · Taste Test',
-    hook: 'February teaser taste tests and authentic local creator review Stories.',
-    focusDetail: 'Alternate day creator collab warming audiences up for February drops.',
-  }),
-  makeCollabSlot({
-    dayNumber: 29,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-29',
-    weekdayName: 'Friday',
-    shortWeekday: 'Fri',
-    slotIndex: 15,
-    title: 'Greenhouse Community Collaborations · Friday Night',
-    hook: 'Late evening Karachi coffee crawl featuring Greenhouse Specialty Coffee.',
-    focusDetail: 'Alternate day Friday creator visit capturing late night seating energy.',
-  }),
-  makeCollabSlot({
-    dayNumber: 30,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-30',
-    weekdayName: 'Saturday',
-    shortWeekday: 'Sat',
-    slotIndex: 16,
-    title: 'Greenhouse Community Collaborations · Weekend Vibe',
-    hook: 'Live weekend tables, dessert plates, and community reposts.',
-    focusDetail: 'Alternate day micro influencer and customer UGC repost sequence.',
-  }),
-  makeCollabSlot({
-    dayNumber: 31,
-    monthId: '2027-01',
-    monthShort: 'Jan',
-    isoDate: '2027-01-31',
-    weekdayName: 'Sunday',
-    shortWeekday: 'Sun',
-    slotIndex: 17,
-    title: 'Greenhouse Community Collaborations · January Recap',
-    hook: 'Wrapping January momentum ahead of February Ramadan & Brand Story launches.',
-    focusDetail: 'Month end Story recap stitching top January reels, guest tags, and creator collaborations.',
-  }),
 ];

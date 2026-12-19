@@ -57,16 +57,16 @@ function collectStrings(value: unknown, trail = 'root', out: Array<{ path: strin
   return out;
 }
 
-test('proposal defines exactly 8 chapters, 5 direct competitors, and PKR 400,000 monthly retainer', () => {
+test('proposal defines exactly 8 chapters, 5 direct competitors, and PKR 350,000 monthly retainer', () => {
   assert.equal(PROPOSAL_CHAPTERS.length, 8);
   assert.equal(COMPETITOR_MATRIX.length, 5);
   assert.equal(CORE_SERVICES.length, 8);
   assert.equal(ACCOUNTABILITY_PILLARS.length, 3);
-  assert.equal(CLIENT_PROFILE.confirmedMonthlyRetainerPkr, 400_000);
+  assert.equal(CLIENT_PROFILE.confirmedMonthlyRetainerPkr, 350_000);
 
   const sumServices = CORE_SERVICES.reduce((sum, svc) => sum + svc.monthlyPricePkr, 0);
-  assert.equal(sumServices, 400_000);
-  assert.equal(formatPkr(CLIENT_PROFILE.confirmedMonthlyRetainerPkr), 'PKR 400,000');
+  assert.equal(sumServices, 350_000);
+  assert.equal(formatPkr(CLIENT_PROFILE.confirmedMonthlyRetainerPkr), 'PKR 350,000');
 
   for (const addon of OPTIONAL_ADD_ONS) {
     assert.equal(addon.pricingLabel, 'Custom quotation required.');
@@ -111,7 +111,8 @@ test('strict zero hyphen and zero dash rule holds across all user facing proposa
   });
   assert.equal(HYPHEN_OR_DASH_RE.test(subject), false, `Subject contains dash: ${subject}`);
   assert.equal(HYPHEN_OR_DASH_RE.test(body), false, `Body contains dash: ${body}`);
-  assert.ok(body.includes('PKR 400,000 / month'));
+  assert.ok(body.includes('PKR 350,000 / month'));
+  assert.ok(!body.includes('PKR 400,000'));
   assert.ok(buildWhatsAppBookingUrl(body).startsWith('https://wa.me/923102908090?text='));
 });
 

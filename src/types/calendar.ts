@@ -1,4 +1,4 @@
-export type CalendarItemFormat = 'reel' | 'static' | 'campaign' | 'collab';
+export type CalendarItemFormat = 'reel' | 'static' | 'campaign';
 
 export type CalendarMonthId = '2026-12' | '2027-01' | '2027-02' | '2027-03';
 

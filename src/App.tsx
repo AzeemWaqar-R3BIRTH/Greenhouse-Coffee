@@ -317,7 +317,7 @@ export function App() {
           <p className="hidden md:block text-xs text-[#4A5A54] whitespace-nowrap">
             {activeTab === 'proposal'
               ? '8 Chapter Commercial Growth Strategy · Maskan & Jauhar'
-              : 'Dec 25, 2026 to Mar 31, 2027 · Click any date for full brief'}
+              : 'Dec 25, 2026 to Mar 28, 2027 · Click any scheduled date for full brief'}
           </p>
         </div>
       </div>
