@@ -1,5 +1,66 @@
 import * as THREE from 'three';
-import { createGreenhouseLatteTextures } from './createGreenhouseLatteTextures';
+
+function createSeamlessNoiseTexture(): THREE.DataTexture {
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+  const hash = (x: number, y: number, seed: number) => {
+    const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123;
+    return n - Math.floor(n);
+  };
+  const vNoise = (x: number, y: number, period: number, seed: number) => {
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    const xf = x - xi;
+    const yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf);
+    const v = yf * yf * (3 - 2 * yf);
+    const x0 = ((xi % period) + period) % period;
+    const x1 = (x0 + 1) % period;
+    const y0 = ((yi % period) + period) % period;
+    const y1 = (y0 + 1) % period;
+    const a = hash(x0, y0, seed);
+    const b = hash(x1, y0, seed);
+    const c = hash(x0, y1, seed);
+    const d = hash(x1, y1, seed);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  const fbm = (u: number, v: number, seed: number) => {
+    let val = 0;
+    let amp = 0.52;
+    let period = 4;
+    for (let o = 0; o < 4; o++) {
+      val += vNoise(u * period, v * period, period, seed + o * 19.3) * amp;
+      period *= 2;
+      amp *= 0.5;
+    }
+    return Math.min(1, Math.max(0, val));
+  };
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const v = y / size;
+      const f1 = fbm(u, v, 3.1);
+      const f2 = fbm(u, v, 17.7);
+      const micro = hash(x, y, 91.3);
+      const cell = fbm(u, v, 43.2);
+      const bubble = micro > 0.88 && cell > 0.48 ? 1 : micro > 0.94 ? 0.65 : 0;
+      const idx = (y * size + x) * 4;
+      data[idx] = Math.round(f1 * 255);
+      data[idx + 1] = Math.round(f2 * 255);
+      data[idx + 2] = Math.round(bubble * 255);
+      data[idx + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  return tex;
+}
 
 export interface SteamWisp {
   mesh: THREE.Mesh;
@@ -62,12 +123,12 @@ function createTableSurfaceTextures(maxAnisotropy: number): {
   const rCtx = rCanvas.getContext('2d');
 
   if (cCtx && rCtx) {
-    // Deep signature botanical espresso-emerald slate tabletop for dramatic porcelain contrast
+    // Deep velvety botanical espresso-emerald slate tabletop that dissolves smoothly into fog
     const grad = cCtx.createRadialGradient(size / 2, size / 2, 16, size / 2, size / 2, size * 0.56);
-    grad.addColorStop(0, '#0D2C24');
-    grad.addColorStop(0.36, '#071B16');
-    grad.addColorStop(0.72, '#04100D');
-    grad.addColorStop(1, '#020806');
+    grad.addColorStop(0, '#09221B');
+    grad.addColorStop(0.32, '#051410');
+    grad.addColorStop(0.68, '#030B08');
+    grad.addColorStop(1, '#020605');
     cCtx.fillStyle = grad;
     cCtx.fillRect(0, 0, size, size);
 
@@ -175,20 +236,88 @@ function createSteamPuffTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+function createCoffeeBeanTextures(): {
+  colorMap: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} {
+  const size = 256;
+  const cCanvas = document.createElement('canvas');
+  cCanvas.width = size;
+  cCanvas.height = size;
+  const cCtx = cCanvas.getContext('2d');
+
+  const bCanvas = document.createElement('canvas');
+  bCanvas.width = size;
+  bCanvas.height = size;
+  const bCtx = bCanvas.getContext('2d');
+
+  if (cCtx && bCtx) {
+    // Rich medium-dark satin espresso roast base
+    const grad = cCtx.createRadialGradient(size * 0.5, size * 0.48, 12, size * 0.5, size * 0.5, size * 0.55);
+    grad.addColorStop(0, '#5B341C');
+    grad.addColorStop(0.55, '#3A1F0E');
+    grad.addColorStop(1, '#200F06');
+    cCtx.fillStyle = grad;
+    cCtx.fillRect(0, 0, size, size);
+
+    bCtx.fillStyle = '#C8C8C8';
+    bCtx.fillRect(0, 0, size, size);
+
+    // Subtle matte chaff/roast pores
+    let seed = 4242;
+    for (let i = 0; i < 650; i++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const rx = ((seed >>> 16) / 65536) * size;
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const ry = ((seed >>> 16) / 65536) * size;
+      cCtx.fillStyle = i % 2 === 0 ? 'rgba(20, 8, 3, 0.25)' : 'rgba(120, 72, 38, 0.16)';
+      cCtx.fillRect(rx, ry, 2, 2);
+      bCtx.fillStyle = i % 2 === 0 ? 'rgba(170,170,170,0.4)' : 'rgba(220,220,220,0.35)';
+      bCtx.fillRect(rx, ry, 2, 2);
+    }
+
+    // Authentic S-curved coffee bean center crease cleft
+    const drawCleft = (ctx: CanvasRenderingContext2D, stroke: string, width: number) => {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(size * 0.08, size * 0.5);
+      ctx.bezierCurveTo(size * 0.34, size * 0.39, size * 0.66, size * 0.61, size * 0.92, size * 0.5);
+      ctx.stroke();
+    };
+    drawCleft(cCtx, 'rgba(18, 7, 3, 0.95)', 14);
+    drawCleft(cCtx, 'rgba(12, 4, 1, 0.98)', 7);
+    drawCleft(cCtx, 'rgba(164, 114, 72, 0.34)', 2.2);
+
+    drawCleft(bCtx, '#353535', 16);
+    drawCleft(bCtx, '#0A0A0A', 8);
+  }
+
+  const colorMap = new THREE.CanvasTexture(cCanvas);
+  colorMap.colorSpace = THREE.SRGBColorSpace;
+  colorMap.needsUpdate = true;
+
+  const bumpMap = new THREE.CanvasTexture(bCanvas);
+  bumpMap.needsUpdate = true;
+  return { colorMap, bumpMap };
+}
+
 const LATTE_VERTEX_SHADER = `
   varying vec2 vUv;
   varying vec3 vWorldPos;
   uniform float uTime;
   uniform float uRippleEnergy;
+  uniform vec2 uImpactUv;
 
   void main() {
     vUv = uv;
     vec2 centered = (uv - 0.5) * 2.0;
-    float dist = length(centered);
+    float dist = length(centered - uImpactUv);
 
-    // Subtle real liquid wave displacement when steamed milk pours into center
-    float wave = sin(dist * 18.0 - uTime * 7.5) * exp(-dist * 1.9) * 0.018 * uRippleEnergy;
-    float secondary = sin(dist * 30.0 - uTime * 11.2) * exp(-dist * 2.7) * 0.008 * uRippleEnergy;
+    // Subtle real liquid wave displacement radiating from the live milk pour impact point
+    float wave = sin(dist * 17.0 - uTime * 7.8) * exp(-dist * 2.1) * 0.016 * uRippleEnergy;
+    float secondary = sin(dist * 28.0 - uTime * 11.4) * exp(-dist * 3.0) * 0.007 * uRippleEnergy;
 
     vec3 pos = position;
     pos.z += wave + secondary;
@@ -204,153 +333,266 @@ const LATTE_FRAGMENT_SHADER = `
   uniform float uMilkPool;
   uniform float uRippleEnergy;
   uniform float uLogoReveal;
+  uniform float uHeartReveal;
+  uniform float uDrawThrough;
   uniform float uLogoSwirl;
   uniform float uSheenSweep;
+  uniform vec2 uImpactUv;
   uniform sampler2D uNoiseTex;
-  uniform sampler2D uLogoColorTex;
-  uniform sampler2D uLogoMaskTex;
 
   varying vec2 vUv;
   varying vec3 vWorldPos;
 
+  // Smooth signed-distance curved plush rosetta petal (delicate tapered base + velvety rounded outer lobe)
+  float sdTeardropLeaf(vec2 p, vec2 rootPt, vec2 tipPt, float rootW, float tipW, float bend) {
+    vec2 dir = tipPt - rootPt;
+    float len = max(length(dir), 0.0001);
+    vec2 ax = dir / len;
+    vec2 ay = vec2(-ax.y, ax.x);
+    vec2 local = p - rootPt;
+    float u = dot(local, ax) / len;
+    float v = dot(local, ay);
+    float uClamped = clamp(u, 0.0, 1.0);
+    // Natural barista fluid curve arching gracefully downward toward the rim
+    float curveOffset = bend * sin(uClamped * 3.14159265);
+    float dAlong = (u - uClamped) * len;
+    float dPerp = v - curveOffset;
+    // Smooth organic swell toward plump velvety outer tip with gentle feathered taper
+    float halfW = mix(rootW, tipW, pow(uClamped, 0.62));
+    float bulb = exp(-pow((uClamped - 0.82) / 0.24, 2.0)) * tipW * 0.16;
+    float r = max((halfW + bulb) * smoothstep(1.08, 0.88, uClamped), 0.002);
+    float dist = length(vec2(dAlong, dPerp)) - r;
+    // Soft organic feathered milk-into-crema transition
+    return smoothstep(0.022, -0.015, dist);
+  }
+
+  // Smooth plump specialty café heart (for the crowning tulip heart at 12 o'clock)
+  float sdHeart(vec2 p, vec2 center, float scale) {
+    vec2 q = (p - center) / max(scale, 0.001);
+    q.y += 0.14;
+    q.x = abs(q.x) * 1.04;
+    if (q.y + q.x > 1.0) {
+      float d = length(q - vec2(0.25, 0.75)) - sqrt(2.0) / 4.0;
+      return smoothstep(0.065, -0.055, d);
+    }
+    float d1 = dot(q - vec2(0.0, 1.0), q - vec2(0.0, 1.0));
+    float s = 0.5 * max(q.x + q.y, 0.0);
+    float d2 = dot(q - vec2(s, s), q - vec2(s, s));
+    float d = sqrt(min(d1, d2)) * sign(q.x - q.y);
+    return smoothstep(0.065, -0.055, d);
+  }
+
+  // Evaluates a crisp world-class poured specialty rosetta with generous espresso crema separation
+  // Every element blooms simultaneously underneath the live moving milk stream!
+  float evalRosettaArt(vec2 q, float pool, float reveal, float heartProg, float cutAmt, float swirlAmt) {
+    // Subtle organic swirl relaxing smoothly flat once pour settles
+    float ang = swirlAmt * swirlAmt * 0.14 * smoothstep(0.0, 0.95, length(q));
+    float ca = cos(ang);
+    float sa = sin(ang);
+    vec2 p = vec2(q.x * ca - q.y * sa, q.x * sa + q.y * ca);
+
+    // Subtle delicate chevron dip along center spine pulled by final barista draw-through stroke
+    float pullDip = exp(-abs(p.x) * 9.5) * 0.075 * cutAmt;
+    vec2 pf = vec2(p.x, p.y + pullDip);
+    vec2 pm = vec2(abs(pf.x), pf.y);
+
+    float milk = 0.0;
+
+    // -----------------------------------------------------------------
+    // 1. PLUSH WRAPPING BASE TULIP CRESCENTS (FOUNDATION POUR)
+    // -----------------------------------------------------------------
+    float baseProg = smoothstep(0.02, 0.85, pool);
+    if (baseProg > 0.001) {
+      vec2 outerRoot = vec2(0.026, -0.60);
+      vec2 outerTip  = mix(vec2(0.16, -0.55), vec2(0.68, -0.17), baseProg);
+      float outerWing = sdTeardropLeaf(pm, outerRoot, outerTip, 0.036, 0.068, -0.23);
+      milk = max(milk, outerWing * smoothstep(0.0, 0.18, baseProg));
+
+      float innerProg = smoothstep(0.18, 0.95, pool);
+      vec2 innerRoot = vec2(0.022, -0.49);
+      vec2 innerTip  = mix(vec2(0.12, -0.47), vec2(0.52, -0.30), innerProg);
+      float innerWing = sdTeardropLeaf(pm, innerRoot, innerTip, 0.026, 0.048, -0.09);
+      milk = max(milk, innerWing * smoothstep(0.0, 0.16, innerProg));
+    }
+
+    // -----------------------------------------------------------------
+    // 2. SIX PLUSH, WELL-SEPARATED VELVETY ROSETTA PETAL PAIRS
+    //    Sweet-spot fullness: velvety rounded petals + crisp espresso valleys!
+    // -----------------------------------------------------------------
+    float leaf0 = smoothstep(0.00, 0.24, reveal);
+    float leaf1 = smoothstep(0.15, 0.39, reveal);
+    float leaf2 = smoothstep(0.30, 0.54, reveal);
+    float leaf3 = smoothstep(0.45, 0.69, reveal);
+    float leaf4 = smoothstep(0.60, 0.84, reveal);
+    float leaf5 = smoothstep(0.75, 0.98, reveal);
+
+    if (leaf0 > 0.001) {
+      float m = sdTeardropLeaf(pm, vec2(0.024, -0.38), mix(vec2(0.08, -0.37), vec2(0.58, -0.20), leaf0), 0.022, 0.046, -0.086);
+      milk = max(milk, m * smoothstep(0.0, 0.15, leaf0));
+    }
+    if (leaf1 > 0.001) {
+      float m = sdTeardropLeaf(pm, vec2(0.024, -0.24), mix(vec2(0.08, -0.23), vec2(0.61, -0.05), leaf1), 0.023, 0.048, -0.080);
+      milk = max(milk, m * smoothstep(0.0, 0.15, leaf1));
+    }
+    if (leaf2 > 0.001) {
+      float m = sdTeardropLeaf(pm, vec2(0.022, -0.10), mix(vec2(0.08, -0.09), vec2(0.56,  0.09), leaf2), 0.022, 0.045, -0.072);
+      milk = max(milk, m * smoothstep(0.0, 0.15, leaf2));
+    }
+    if (leaf3 > 0.001) {
+      float m = sdTeardropLeaf(pm, vec2(0.020,  0.04), mix(vec2(0.07,  0.05), vec2(0.48,  0.22), leaf3), 0.020, 0.042, -0.060);
+      milk = max(milk, m * smoothstep(0.0, 0.15, leaf3));
+    }
+    if (leaf4 > 0.001) {
+      float m = sdTeardropLeaf(pm, vec2(0.018,  0.17), mix(vec2(0.06,  0.18), vec2(0.38,  0.32), leaf4), 0.018, 0.036, -0.046);
+      milk = max(milk, m * smoothstep(0.0, 0.15, leaf4));
+    }
+    if (leaf5 > 0.001) {
+      float m = sdTeardropLeaf(pm, vec2(0.015,  0.29), mix(vec2(0.05,  0.30), vec2(0.24,  0.40), leaf5), 0.016, 0.030, -0.032);
+      milk = max(milk, m * smoothstep(0.0, 0.15, leaf5));
+    }
+
+    // -----------------------------------------------------------------
+    // 3. SOFT EXPANDING FOAM BLOOM RIGHT UNDER INITIAL POUR
+    // -----------------------------------------------------------------
+    float bloomFade = 1.0 - smoothstep(0.05, 0.35, reveal);
+    float rawBloom = smoothstep(pool * 0.28 + 0.11, pool * 0.28 - 0.09, length(p - vec2(0.0, -0.44)))
+      * smoothstep(0.0, 0.12, pool) * bloomFade;
+    milk = max(milk, rawBloom * 0.80);
+
+    // -----------------------------------------------------------------
+    // 4. CROWNING PLUMP SPECIALTY HEART (NESTLED SNUG ABOVE TOP LEAVES!)
+    // -----------------------------------------------------------------
+    if (heartProg > 0.001) {
+      float hScale = mix(0.05, 0.22, heartProg);
+      vec2 hCenter = vec2(0.0, mix(0.38, 0.455, heartProg));
+      float h = sdHeart(p, hCenter, hScale);
+      float hHalo = sdHeart(p, hCenter, hScale * 1.18) - h;
+      milk *= (1.0 - clamp(hHalo, 0.0, 1.0) * 0.85 * heartProg);
+      milk = max(milk, h * smoothstep(0.0, 0.16, heartProg));
+    }
+
+    // -----------------------------------------------------------------
+    // 5. CONTINUOUS TOP -> BOTTOM DRAW-THROUGH SPINE RIGHT BEHIND THE STREAM!
+    // -----------------------------------------------------------------
+    if (cutAmt > 0.001) {
+      float cutTipY = mix(0.42, -0.62, cutAmt);
+      float spineMask = smoothstep(0.44, 0.36, pf.y) * smoothstep(cutTipY - 0.05, cutTipY + 0.04, pf.y);
+      float spineW = mix(0.012, 0.022, smoothstep(-0.35, 0.35, pf.y));
+      float spineCut = smoothstep(spineW + 0.012, spineW - 0.004, abs(pf.x)) * spineMask;
+      milk *= (1.0 - spineCut * 0.94);
+    }
+
+    // Delicate inner crema breathing rim near porcelain cup wall
+    float safeCircle = smoothstep(0.92, 0.82, length(p));
+    return clamp(milk * safeCircle, 0.0, 1.0);
+  }
+
   void main() {
     vec2 p = (vUv - 0.5) * 2.0;
     float r = length(p);
-    float angle = atan(p.y, p.x);
 
     // Sample seamless organic fBM noise & microfoam bubbles
-    float slowT = uTime * 0.045;
-    vec4 nBase = texture2D(uNoiseTex, vUv * 1.35 + vec2(slowT * 0.6, -slowT * 0.4));
-    vec4 nSwirl = texture2D(uNoiseTex, vUv * 2.15 + vec2(nBase.g * 0.14 - slowT * 0.8, nBase.r * 0.14 + slowT * 0.5));
-    vec4 nBubbles = texture2D(uNoiseTex, vUv * 5.2 + vec2(nBase.r * 0.04, nBase.g * 0.04));
-    vec4 nFine = texture2D(uNoiseTex, vUv * 9.5 + vec2(-0.02 * slowT, 0.03 * slowT));
+    float slowT = uTime * 0.038;
+    vec4 nBase    = texture2D(uNoiseTex, vUv * 1.25 + vec2(slowT * 0.45, -slowT * 0.3));
+    vec4 nWarp    = texture2D(uNoiseTex, vUv * 1.85 + vec2(nBase.g * 0.16 - slowT * 0.55, nBase.r * 0.16 + slowT * 0.35));
+    vec4 nBubbles = texture2D(uNoiseTex, vUv * 5.2 + vec2(nBase.r * 0.03, nBase.g * 0.03));
+    vec4 nFine    = texture2D(uNoiseTex, vUv * 11.0 + vec2(-0.015 * slowT, 0.025 * slowT));
 
     // =====================================================================
-    // 1. RICH TIGER-STRIPED ESPRESSO CREMA BASE
+    // 1. SILKY VELVET ESPRESSO CREMA (RICH MARBLED HAZELNUT & DARK ROAST)
     // =====================================================================
-    float swirlAngle = angle + r * 3.8 + nSwirl.r * 2.4 + uTime * 0.18 * (1.0 - uLogoReveal * 0.72);
-    float tiger = 0.5 + 0.5 * sin(swirlAngle * 3.0 + nBase.r * 4.5);
-    tiger = smoothstep(0.18, 0.88, tiger);
+    float marble = nWarp.r * 0.62 + nBase.g * 0.38;
+    vec3 espressoDeep = vec3(0.078, 0.028, 0.010);
+    vec3 cremaWalnut  = vec3(0.325, 0.142, 0.044);
+    vec3 cremaAmber   = vec3(0.615, 0.345, 0.128);
 
-    vec3 espressoDark = vec3(0.11, 0.042, 0.016);
-    vec3 cremaRich    = vec3(0.38, 0.172, 0.056);
-    vec3 cremaGold    = vec3(0.66, 0.375, 0.145);
+    // Soft velvety radial pull from dark outer crema to glowing warm golden center
+    float radialGlow = smoothstep(0.96, 0.14, r);
+    vec3 cremaColor = mix(espressoDeep, cremaWalnut, smoothstep(0.18, 0.86, marble * 0.8 + radialGlow * 0.35));
+    cremaColor = mix(cremaColor, cremaAmber, smoothstep(0.50, 0.94, marble * 0.72 + radialGlow * 0.36) * 0.58);
 
-    vec3 cremaColor = mix(espressoDark, cremaRich, smoothstep(0.05, 0.90, tiger * 0.82 + nBase.r * 0.35));
-    cremaColor = mix(cremaColor, cremaGold, smoothstep(0.38, 0.94, nSwirl.r * 0.72 + (1.0 - r) * 0.44) * 0.62);
+    // Subtle dark roasted tiger flecking swirling gently when espresso waits before pour
+    float fleckZone = smoothstep(0.66, 0.96, nWarp.g * 0.65 + nBase.r * 0.45);
+    cremaColor = mix(cremaColor, espressoDeep * 0.85, fleckZone * 0.28);
 
-    // Subtle dark caramel tiger-flecking right near the porcelain rim
+    // Rich dark rim band right against the porcelain wall
     float rimDarken = smoothstep(0.84, 1.0, r);
-    cremaColor = mix(cremaColor, espressoDark * 0.78, rimDarken * 0.42);
+    cremaColor = mix(cremaColor, espressoDeep * 0.72, rimDarken * 0.48);
 
     // =====================================================================
-    // 2. VELVETY STEAMED MICROFOAM POOL SPREADING FROM CENTER POUR
+    // 2. EXPLICIT SCULPTED ROSETTA + CROWN HEART LATTE ART
     // =====================================================================
-    float edgeWarp = (nBase.r - 0.5) * 0.11 + (nSwirl.g - 0.5) * 0.06;
-    float targetFoamRadius = uMilkPool * 0.805;
-    // Slight organic petal wobble during pour that softens to a classy halo ring
-    float petalWobble = sin(angle * 3.0 + uTime * 0.9) * 0.022 * (1.0 - uLogoReveal * 0.65);
-    float foamDist = r + edgeWarp + petalWobble;
-    float foamMask = smoothstep(targetFoamRadius + 0.085, targetFoamRadius - 0.05, foamDist);
-    foamMask *= smoothstep(0.0, 0.08, uMilkPool);
+    // Gentle organic hand-poured edge wobble (tiny so every leaf stays crisp and clean!)
+    vec2 organicWarp = vec2(nBase.r - 0.5, nWarp.g - 0.5) * mix(0.036, 0.015, uLogoReveal);
+    vec2 q = p + organicWarp;
 
-    // Warm velvety ivory milk foam palette (never sterile flat pure white)
-    vec3 foamCenter = vec3(0.935, 0.888, 0.805);
-    vec3 foamWarm   = vec3(0.858, 0.758, 0.628);
-    vec3 foamEdgeTint = vec3(0.695, 0.495, 0.305);
+    float artMask = evalRosettaArt(q, uMilkPool, uLogoReveal, uHeartReveal, uDrawThrough, uLogoSwirl);
+    // Finite-difference surface relief gradient so microfoam leaves look plush & three-dimensional
+    float eps = 0.015;
+    float hR = evalRosettaArt(q + vec2(eps, 0.0), uMilkPool, uLogoReveal, uHeartReveal, uDrawThrough, uLogoSwirl);
+    float hL = evalRosettaArt(q - vec2(eps, 0.0), uMilkPool, uLogoReveal, uHeartReveal, uDrawThrough, uLogoSwirl);
+    float hU = evalRosettaArt(q + vec2(0.0, eps), uMilkPool, uLogoReveal, uHeartReveal, uDrawThrough, uLogoSwirl);
+    float hD = evalRosettaArt(q - vec2(0.0, eps), uMilkPool, uLogoReveal, uHeartReveal, uDrawThrough, uLogoSwirl);
+    vec3 surfNormal = normalize(vec3((hL - hR) * 1.4, (hD - hU) * 1.4, 1.0));
+    vec3 lightDir = normalize(vec3(-0.42, 0.52, 0.74));
+    float foamDiff = dot(surfNormal, lightDir) - 0.74;
 
-    float foamBand = smoothstep(targetFoamRadius - 0.22, targetFoamRadius + 0.02, foamDist);
-    vec3 foamColor = mix(foamCenter, foamWarm, smoothstep(0.0, 0.95, r * 0.85 + nBase.r * 0.2));
-    foamColor = mix(foamColor, foamEdgeTint, foamBand * 0.72);
+    // Creamy velvety steamed milk tones (rich warm ivory, zero harsh pure-white clipping)
+    vec3 foamCore = vec3(0.958, 0.922, 0.852);
+    vec3 foamMid  = vec3(0.875, 0.778, 0.642);
+    vec3 foamKiss = vec3(0.665, 0.438, 0.228);
 
-    // Delicate marbled caramel crema halo ring separating ivory foam from rich espresso border
-    float haloBand = smoothstep(0.115, 0.0, abs(foamDist - (targetFoamRadius - 0.008))) * smoothstep(0.15, 0.55, uMilkPool);
-    vec3 baseLatte = mix(cremaColor, foamColor, foamMask);
-    baseLatte = mix(baseLatte, cremaGold * 0.92, haloBand * (0.36 + 0.26 * nSwirl.r));
+    float microGrain = 0.96 + nFine.r * 0.075;
+    vec3 milkColor = mix(foamKiss, foamMid, smoothstep(0.08, 0.52, artMask));
+    milkColor = mix(milkColor, foamCore, smoothstep(0.46, 0.92, artMask));
+    milkColor *= microGrain;
 
-    // Organic fine microfoam bubbles (concentrated softly near crema transition & outer halo)
-    float bubbleZone = smoothstep(0.56, 0.96, r) * 0.78 + haloBand * 0.9 + 0.14 * (1.0 - foamMask);
-    float microBubble = max(nBubbles.b * 0.75, nFine.b * 0.5) * bubbleZone;
-    baseLatte = mix(baseLatte, vec3(0.96, 0.922, 0.856), microBubble * 0.38);
+    vec3 baseLatte = mix(cremaColor, milkColor, smoothstep(0.05, 0.94, artMask));
 
-    // Gentle expanding concentric ripple highlights during milk pour
-    float rippleWave = sin(r * 22.0 - uTime * 8.2) * exp(-r * 2.1);
-    float rippleShade = rippleWave * uRippleEnergy * 0.09;
-    baseLatte += vec3(0.16, 0.13, 0.09) * rippleShade;
+    // Delicate toasted golden halo hugging the outer border of each petal
+    float edgeBand = smoothstep(0.32, 0.0, abs(artMask - 0.34)) * smoothstep(0.05, 0.5, uMilkPool);
+    baseLatte = mix(baseLatte, cremaAmber * 1.04, edgeBand * 0.22);
 
-    // Bright impact bloom directly under pouring milk stream
-    float streamSpot = exp(-r * r * 38.0) * smoothstep(0.0, 0.4, uRippleEnergy);
-    baseLatte = mix(baseLatte, vec3(0.98, 0.945, 0.88), streamSpot * 0.75);
+    // Subtle 3D wet-foam meniscus highlight along sunlit petal ridges
+    baseLatte += vec3(0.14, 0.12, 0.09) * clamp(foamDiff, -0.35, 0.35) * smoothstep(0.04, 0.5, uMilkPool);
 
-    // =====================================================================
-    // 3. EXACT GREENHOUSE COFFEE LOGO ETCHED INTO VELVETY FOAM
-    // =====================================================================
-    // Subtle diminishing vortex swirl as the logo resolves razor-sharp
-    float swirlAmt = uLogoSwirl * uLogoSwirl * 0.34 * smoothstep(0.0, 1.0, r + 0.12);
-    float ca = cos(swirlAmt);
-    float sa = sin(swirlAmt);
-    vec2 swirlP = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);
-    vec2 fluidJitter = vec2(nBase.r - 0.5, nSwirl.g - 0.5) * (0.045 * uLogoSwirl * uLogoSwirl);
-    vec2 logoUv = (swirlP * 0.5 + 0.5) + fluidJitter;
+    // Fine realistic espresso crema bubbles clustered near rim & leaf edges
+    float bubbleZone = smoothstep(0.62, 0.98, r) * 0.72 + edgeBand * 0.64 + 0.10 * (1.0 - artMask);
+    float microBubble = max(nBubbles.b * 0.72, nFine.b * 0.44) * bubbleZone;
+    baseLatte = mix(baseLatte, vec3(0.96, 0.92, 0.84), microBubble * 0.34);
 
-    vec4 logoColorSample = texture2D(uLogoColorTex, logoUv);
-    vec4 logoMaskSample  = texture2D(uLogoMaskTex, logoUv);
+    // Concentric expanding liquid ripples radiating around the live moving pour impact point
+    float dImpact = length(p - uImpactUv);
+    float rippleWave = sin(dImpact * 22.0 - uTime * 8.6) * exp(-dImpact * 2.4);
+    baseLatte += vec3(0.15, 0.12, 0.085) * rippleWave * uRippleEnergy * 0.08;
 
-    float inkDensity = logoMaskSample.r;
-    float bevelField = logoMaskSample.g;
-    float drawOrder  = logoMaskSample.b;
-
-    // Soft organic wave-front etching along drawOrder (arch + "the" -> "green" -> "house" -> subtitle)
-    float revealEdge = uLogoReveal * 1.24 - 0.12;
-    float softNoiseShift = (nBase.r - 0.5) * 0.085;
-    float strokeReveal = smoothstep(drawOrder + softNoiseShift - 0.09, drawOrder + softNoiseShift + 0.06, revealEdge);
-
-    // Crisp anti-aliased etched logo blend — only appears inside the creamy foam bed
-    float logoAlpha = inkDensity * strokeReveal * smoothstep(0.02, 0.18, uLogoReveal);
-    logoAlpha *= clamp(foamMask * 1.25, 0.0, 1.0);
-
-    // Subtle raised meniscus shadow right around etched strokes so ink feels IN the microfoam
-    vec2 texStep = vec2(0.0028, 0.0028);
-    float bevelTL = texture2D(uLogoMaskTex, logoUv + vec2(-texStep.x, texStep.y)).g;
-    float bevelBR = texture2D(uLogoMaskTex, logoUv + vec2(texStep.x, -texStep.y)).g;
-    float meniscusSlope = (bevelTL - bevelBR) * strokeReveal * foamMask;
-
-    // Micro-texture grain so logo reads like natural dusted cocoa & matcha crema, not flat vector ink
-    float foamGrain = 0.94 + nFine.r * 0.12;
-    vec3 etchedPigment = logoColorSample.rgb * foamGrain;
-
-    // Slight gentle warmth blend with underlying ivory milk foam for photorealism
-    vec3 latteWithLogo = mix(baseLatte, etchedPigment, logoAlpha * 0.94);
-
-    // Delicate wet-cream edge highlight / shadow around etched letter relief
-    float haloRim = clamp(bevelField - inkDensity, 0.0, 1.0) * strokeReveal * foamMask;
-    latteWithLogo += vec3(0.08, 0.068, 0.052) * clamp(meniscusSlope * 1.5, -0.06, 0.08);
-    latteWithLogo = mix(latteWithLogo, foamWarm * 0.96, haloRim * 0.14 * (1.0 - logoAlpha));
+    // Bright silky creamy impact bloom right where the milk stream kisses the coffee surface
+    float streamSpot = exp(-dImpact * dImpact * 42.0) * smoothstep(0.0, 0.35, uRippleEnergy);
+    baseLatte = mix(baseLatte, vec3(0.985, 0.952, 0.896), streamSpot * 0.82);
 
     // =====================================================================
-    // 4. STUDIO SOFTBOX SPECULAR SHEEN, MENISCUS AO & FINISHED GLINT
+    // 3. STUDIO SOFTBOX SPECULAR SHEEN, MENISCUS AO & CELEBRATORY GLEAM
     // =====================================================================
-    // Subtle overhead warm morning window highlight hugging the upper-left curve
     vec2 specCenter = vec2(-0.34, 0.36);
-    float softSpec = exp(-dot(p - specCenter, p - specCenter) * 4.2) * 0.085;
-    float rippleSpec = max(0.0, rippleWave) * uRippleEnergy * 0.18;
-    latteWithLogo += vec3(1.0, 0.95, 0.85) * (softSpec + rippleSpec);
+    float softSpec = exp(-dot(p - specCenter, p - specCenter) * 4.4) * 0.09;
+    float rippleSpec = max(0.0, rippleWave) * uRippleEnergy * 0.16;
+    baseLatte += vec3(1.0, 0.95, 0.85) * (softSpec + rippleSpec);
 
-    // Smooth celebratory diagonal sunlight gleam gliding once across the finished Greenhouse logo
+    // Smooth celebratory diagonal sunlight gleam gliding once across the finished rosetta
     float sweepPos = mix(-1.45, 1.45, uSheenSweep);
     float sweepBand = exp(-pow((p.x * 0.72 + p.y * 0.45 - sweepPos) * 3.4, 2.0));
     float sweepMask = smoothstep(0.0, 0.12, uSheenSweep) * (1.0 - smoothstep(0.86, 1.0, uSheenSweep));
-    latteWithLogo += vec3(0.95, 0.88, 0.72) * sweepBand * sweepMask * 0.12 * smoothstep(0.1, 0.9, foamMask);
+    baseLatte += vec3(0.96, 0.90, 0.76) * sweepBand * sweepMask * 0.12;
 
     // Soft ambient occlusion curve where liquid meets curved porcelain inner wall
     float innerWallAo = smoothstep(0.89, 1.01, r);
-    latteWithLogo *= mix(1.0, 0.76, innerWallAo);
+    baseLatte *= mix(1.0, 0.72, innerWallAo);
 
     // Subtle crisp bright meniscus rim right at the ceramic contact line
     float meniscusGlint = smoothstep(0.952, 0.982, r) * (1.0 - smoothstep(0.982, 1.0, r));
-    latteWithLogo += vec3(0.32, 0.26, 0.19) * meniscusGlint;
+    baseLatte += vec3(0.32, 0.26, 0.19) * meniscusGlint;
 
-    gl_FragColor = vec4(latteWithLogo, 1.0);
+    gl_FragColor = vec4(baseLatte, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
@@ -438,12 +680,15 @@ export function buildLatteArtScene(
     return t;
   };
 
-  const logoPack = createGreenhouseLatteTextures(maxAniso);
+  const noiseTex = trackTex(createSeamlessNoiseTexture());
   const { colorMap: tableColor, roughnessMap: tableRough } = createTableSurfaceTextures(maxAniso);
+  const { colorMap: beanColorMap, bumpMap: beanBumpMap } = createCoffeeBeanTextures();
   const contactTex = trackTex(createContactShadowTexture());
   const steamTex = trackTex(createSteamPuffTexture());
   trackTex(tableColor);
   trackTex(tableRough);
+  trackTex(beanColorMap);
+  trackTex(beanBumpMap);
 
   // Calibrated PBR Materials (>= 0.25 roughness differentiation across porcelain, metal, brass, wood)
   const porcelainMat = trackMat(
@@ -504,16 +749,16 @@ export function buildLatteArtScene(
   // =========================================================================
   // 1. RICH BOTANICAL CAFE TABLETOP + SCATTERED ROASTED BEANS
   // =========================================================================
-  // Wide seamless tabletop plane so pulled-back desktop and mobile angles never show table edges
-  const tableGeo = trackGeo(new THREE.CylinderGeometry(12.5, 13.0, 0.36, 72));
+  // Wide seamless tabletop plane dissolving cleanly into emerald fog with zero horizon cut
+  const tableGeo = trackGeo(new THREE.CylinderGeometry(28.0, 28.5, 0.36, 72));
   const tableMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: tableColor,
       roughnessMap: tableRough,
-      roughness: 0.94,
-      metalness: 0.02,
-      envMapIntensity: 0.14,
+      roughness: 0.96,
+      metalness: 0.01,
+      envMapIntensity: 0.06,
     })
   );
   const tableMesh = new THREE.Mesh(tableGeo, tableMat);
@@ -537,14 +782,17 @@ export function buildLatteArtScene(
   shadowMesh.position.y = 0.01;
   root.add(shadowMesh);
 
-  // InstancedMesh: 28 dark roasted espresso coffee beans around the saucer perimeter
-  const beanGeo = trackGeo(new THREE.SphereGeometry(0.088, 16, 12));
-  beanGeo.scale(1.32, 0.6, 0.9);
+  // InstancedMesh: 28 dark roasted espresso coffee beans with realistic S-seam around saucer perimeter
+  const beanGeo = trackGeo(new THREE.SphereGeometry(0.092, 18, 14));
+  beanGeo.scale(1.34, 0.62, 0.92);
   const beanMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      roughness: 0.48,
-      metalness: 0.04,
+      map: beanColorMap,
+      bumpMap: beanBumpMap,
+      bumpScale: 0.025,
+      roughness: 0.44,
+      metalness: 0.05,
     })
   );
   const beanCount = 28;
@@ -552,7 +800,7 @@ export function buildLatteArtScene(
   beansInstanced.castShadow = !isSoftwareGl;
   beansInstanced.receiveShadow = !isSoftwareGl;
 
-  const roastPalette = [0x2a150a, 0x381d0e, 0x452616, 0x201007, 0x3c2112];
+  const roastPalette = [0xc8b29e, 0xd4beaa, 0xb89f88, 0xe0ccb8, 0xc0a892];
   const dummy = new THREE.Object3D();
   const beanColor = new THREE.Color();
   for (let i = 0; i < beanCount; i++) {
@@ -683,11 +931,12 @@ export function buildLatteArtScene(
         uMilkPool: { value: 0 },
         uRippleEnergy: { value: 0 },
         uLogoReveal: { value: 0 },
+        uHeartReveal: { value: 0 },
+        uDrawThrough: { value: 0 },
         uLogoSwirl: { value: 1 },
         uSheenSweep: { value: 0 },
-        uNoiseTex: { value: logoPack.noiseTex },
-        uLogoColorTex: { value: logoPack.logoColorTex },
-        uLogoMaskTex: { value: logoPack.logoMaskTex },
+        uImpactUv: { value: new THREE.Vector2(0, 0) },
+        uNoiseTex: { value: noiseTex },
       },
       vertexShader: LATTE_VERTEX_SHADER,
       fragmentShader: LATTE_FRAGMENT_SHADER,
@@ -738,31 +987,30 @@ export function buildLatteArtScene(
   pitcherCollar.position.set(0.32, -0.32, 0);
   pitcherPivot.add(pitcherCollar);
 
-  // Tapered sculptural barista pouring V-spout seamlessly fused into pitcher lip
-  const spoutShape = new THREE.Shape();
-  spoutShape.moveTo(0.06, -0.055);
-  spoutShape.quadraticCurveTo(-0.08, -0.04, -0.26, 0.032);
-  spoutShape.lineTo(-0.24, 0.062);
-  spoutShape.quadraticCurveTo(-0.06, 0.025, 0.06, 0.015);
-  spoutShape.closePath();
-
+  // Sleek tapered open V-spout cone tucked flush onto the outer carafe rim (zero inner overlap)
   const spoutGeo = trackGeo(
-    new THREE.ExtrudeGeometry(spoutShape, {
-      depth: 0.11,
-      bevelEnabled: true,
-      bevelThickness: 0.028,
-      bevelSize: 0.022,
-      bevelSegments: 4,
-    })
+    new THREE.CylinderGeometry(0.048, 0.105, 0.24, 24, 1, true, -Math.PI * 0.6, Math.PI * 1.2)
   );
-  spoutGeo.translate(0, 0, -0.055);
-  const spoutMesh = new THREE.Mesh(spoutGeo, brushedSteelMat);
-  spoutMesh.position.set(-0.14, 0.018, 0);
+  spoutGeo.rotateZ(Math.PI * 0.48);
+  const spoutMesh = new THREE.Mesh(
+    spoutGeo,
+    trackMat(
+      new THREE.MeshPhysicalMaterial({
+        color: 0xe6e8eb,
+        metalness: 0.96,
+        roughness: 0.2,
+        anisotropy: 0.82,
+        clearcoat: 0.25,
+        side: THREE.DoubleSide,
+      })
+    )
+  );
+  spoutMesh.position.set(-0.24, 0.032, 0);
   pitcherPivot.add(spoutMesh);
 
   // World-space anchor right inside the pouring lip so the milk stream never detaches during tilt
   const spoutTipAnchor = new THREE.Object3D();
-  spoutTipAnchor.position.set(-0.39, 0.055, 0);
+  spoutTipAnchor.position.set(-0.35, 0.046, 0);
   pitcherPivot.add(spoutTipAnchor);
 
   // Sculpted strap handle on right side (+X)
@@ -846,11 +1094,11 @@ export function buildLatteArtScene(
   streamGroup.add(streamSplashMesh);
 
   // =========================================================================
-  // 6. GENTLE RISING AROMA STEAM WISPS
+  // 6. GENTLE RISING AROMA STEAM WISPS (airy narrow curls, no central hazy blob)
   // =========================================================================
-  const steamGeo = trackGeo(new THREE.PlaneGeometry(1.15, 1.15));
+  const steamGeo = trackGeo(new THREE.PlaneGeometry(0.86, 1.48));
   const steamWisps: SteamWisp[] = [];
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 12; i++) {
     const sMat = trackMat(
       new THREE.MeshBasicMaterial({
         map: steamTex,
@@ -861,17 +1109,17 @@ export function buildLatteArtScene(
       })
     );
     const sMesh = new THREE.Mesh(steamGeo, sMat);
-    const angle = (i / 10) * Math.PI * 2;
-    const rad = 0.24 + (i % 3) * 0.24;
-    sMesh.position.set(Math.cos(angle) * rad, 1.1, Math.sin(angle) * rad);
+    const angle = (i / 12) * Math.PI * 2;
+    const rad = 0.28 + (i % 4) * 0.19;
+    sMesh.position.set(Math.cos(angle) * rad, 1.15, Math.sin(angle) * rad);
     cupGroup.add(sMesh);
     steamWisps.push({
       mesh: sMesh,
       baseRadius: rad,
       baseAngle: angle,
-      speed: 0.26 + (i % 4) * 0.07,
-      phase: i * 0.63,
-      maxScale: 0.8 + (i % 3) * 0.28,
+      speed: 0.21 + (i % 4) * 0.05,
+      phase: i * 0.56,
+      maxScale: 0.65 + (i % 3) * 0.24,
     });
   }
 
@@ -896,9 +1144,8 @@ export function buildLatteArtScene(
     streamMaterial,
     steamWisps,
     hitTargets: [hitProxy],
-    whenLogoReady: logoPack.whenLoaded,
+    whenLogoReady: Promise.resolve(),
     dispose: () => {
-      logoPack.dispose();
       disposables.geometries.forEach((g) => g.dispose());
       disposables.materials.forEach((m) => m.dispose());
       disposables.textures.forEach((t) => t.dispose());

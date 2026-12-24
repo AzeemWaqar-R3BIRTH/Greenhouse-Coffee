@@ -14,7 +14,7 @@ import {
   type LatteIntroPhase,
 } from '../utils/latteArtTimeline';
 
-const AUTO_ENTER_HOLD_MS = 900;
+const AUTO_ENTER_HOLD_MS = 1150;
 
 interface LatteArtIntroPortalProps {
   open: boolean;
@@ -169,8 +169,8 @@ export function LatteArtIntroPortal({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x061b15);
-    scene.fog = new THREE.FogExp2(0x061b15, 0.028);
+    scene.background = new THREE.Color(0x04130f);
+    scene.fog = new THREE.FogExp2(0x04130f, 0.072);
 
     // Zero-dependency studio reflections so brushed steel pitcher & porcelain glaze shine naturally
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -203,7 +203,7 @@ export function LatteArtIntroPortal({
       const tanHalfV = Math.tan(THREE.MathUtils.degToRad(fovDeg * 0.5));
       const tanHalfH = tanHalfV * Math.max(aspect, 0.35);
       // Ensure full saucer + handle + nearby coffee beans fit cleanly horizontally on mobile portrait
-      const minDistForWidth = 2.52 / tanHalfH;
+      const minDistForWidth = 2.32 / tanHalfH;
       if (minDistForWidth > baseDist && baseDist > 0.01) {
         const scale = Math.min(2.1, minDistForWidth / baseDist);
         out.set(
@@ -388,8 +388,11 @@ export function LatteArtIntroPortal({
       uniforms.uMilkPool.value = pose.milkPoolRadius;
       uniforms.uRippleEnergy.value = pose.rippleEnergy;
       uniforms.uLogoReveal.value = pose.logoReveal;
+      uniforms.uHeartReveal.value = pose.heartReveal;
+      uniforms.uDrawThrough.value = pose.drawThrough;
       uniforms.uLogoSwirl.value = pose.logoSwirl;
       uniforms.uSheenSweep.value = pose.sheenSweep;
+      uniforms.uImpactUv.value.set(pose.impactPos[0] / 1.196, -pose.impactPos[2] / 1.196);
 
       // 2. Drive articulated brushed steel milk frothing pitcher
       const pitcherVisible = pose.pitcherPresence > 0.01;
@@ -400,7 +403,7 @@ export function LatteArtIntroPortal({
           pose.pitcherPos[1],
           pose.pitcherPos[2]
         );
-        latteScene.pitcherPivot.rotation.set(0.08, -0.22, pose.pitcherTiltZ);
+        latteScene.pitcherPivot.rotation.set(0.08, -0.18, pose.pitcherTiltZ);
         // Keep steamed milk inside pitcher visually level with horizon as carafe tilts
         latteScene.pitcherMilkSurface.rotation.z = -pose.pitcherTiltZ * 0.72;
         const dropOffset = Math.max(0, pose.milkPoolRadius * 0.14);
@@ -408,7 +411,7 @@ export function LatteArtIntroPortal({
         latteScene.pitcherPivot.updateMatrixWorld(true);
       }
 
-      // 3. Drive silky arched milk stream locked to live pitcher spout tip + impact splash bead
+      // 3. Drive silky arched milk stream locked to live pitcher spout tip + moving impact point
       const streamActive = pose.streamFlow > 0.01;
       latteScene.streamGroup.visible = streamActive;
       if (streamActive) {
@@ -416,25 +419,35 @@ export function LatteArtIntroPortal({
         latteScene.streamMaterial.uniforms.uTime.value = ambientTime;
         latteScene.streamMaterial.uniforms.uFlow.value = pose.streamFlow;
         latteScene.streamMaterial.uniforms.uSpoutPos.value.copy(_spoutWorldPos);
+        latteScene.streamMaterial.uniforms.uImpactPos.value.set(
+          pose.impactPos[0],
+          pose.impactPos[1],
+          pose.impactPos[2]
+        );
+        latteScene.streamSplashMesh.position.set(
+          pose.impactPos[0],
+          pose.impactPos[1] + 0.014,
+          pose.impactPos[2]
+        );
         const splashMat = latteScene.streamSplashMesh.material as THREE.MeshBasicMaterial;
-        splashMat.opacity = pose.streamFlow * 0.85;
+        splashMat.opacity = pose.streamFlow * 0.42;
         const pulse = 1 + Math.sin(ambientTime * 18) * 0.14;
-        latteScene.streamSplashMesh.scale.set(1.25 * pulse, 0.42, 1.25 * pulse);
+        latteScene.streamSplashMesh.scale.set(1.05 * pulse, 0.36, 1.05 * pulse);
       }
 
-      // 4. Gently animate rising warm cafe steam wisps
+      // 4. Gently animate tall rising warm cafe steam wisps (richer against dark low-angle backdrop)
       latteScene.steamWisps.forEach((w) => {
         const cycle = (ambientTime * w.speed + w.phase) % 1;
-        const lifeOpacity = Math.sin(cycle * Math.PI) * pose.steamIntensity * 0.24;
+        const lifeOpacity = Math.sin(cycle * Math.PI) * pose.steamIntensity * 0.27;
         (w.mesh.material as THREE.MeshBasicMaterial).opacity = lifeOpacity;
-        const swirlA = w.baseAngle + cycle * 1.1;
-        const radial = w.baseRadius * (1 + cycle * 0.5);
+        const swirlA = w.baseAngle + cycle * 1.35;
+        const radial = w.baseRadius * (1 + cycle * 0.65);
         w.mesh.position.set(
           Math.cos(swirlA) * radial,
-          0.95 + cycle * 1.35,
+          0.96 + cycle * 1.95,
           Math.sin(swirlA) * radial
         );
-        const sc = 0.55 + cycle * w.maxScale;
+        const sc = 0.58 + cycle * w.maxScale;
         w.mesh.scale.set(sc, sc, 1);
         w.mesh.quaternion.copy(camera.quaternion);
       });
@@ -585,11 +598,7 @@ export function LatteArtIntroPortal({
       {webglUnavailable && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#061B15] px-6 text-center">
           <div className="rounded-full bg-[#F4EEE2] p-8 shadow-2xl">
-            <img
-              src="./assets/aistudio/image_4e14495b.png"
-              alt="The Greenhouse Speciality Coffee"
-              className="h-28 w-auto object-contain"
-            />
+            <Coffee className="h-16 w-16 text-[#093B32]" />
           </div>
           <h2 className="mt-6 font-display text-2xl font-bold text-[#FAF8F4]">
             {CLIENT_PROFILE.brandName}
