@@ -432,6 +432,62 @@ export function playCupOpenAndDive(enabled: boolean): void {
   });
 }
 
+/**
+ * Plays a gentle warm steamed milk pour hiss + porcelain tap + ascending Rhodes chord
+ * synchronized to the Greenhouse logo latte art reveal.
+ */
+export function playLattePourSound(enabled: boolean): void {
+  if (!enabled) return;
+  runWithReadyAudio((ctx, bus) => {
+    const now = ctx.currentTime;
+    playPorcelainSaucerTap(ctx, bus, now + 0.04, 1.02);
+
+    // Gentle filtered warm milk pour whisper
+    const pourDur = 1.65;
+    const sampleCount = Math.floor(ctx.sampleRate * pourDur);
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const channel = buffer.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < sampleCount; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.06 * white) / 1.06;
+      channel[i] = last * 1.9;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.setValueAtTime(520, now + 0.45);
+    band.frequency.exponentialRampToValueAtTime(1180, now + 1.35);
+    band.frequency.exponentialRampToValueAtTime(480, now + 2.05);
+    band.Q.setValueAtTime(0.85, now + 0.45);
+
+    const pourGain = ctx.createGain();
+    pourGain.gain.setValueAtTime(0.0001, now + 0.4);
+    pourGain.gain.linearRampToValueAtTime(0.11, now + 0.72);
+    pourGain.gain.setValueAtTime(0.095, now + 1.65);
+    pourGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.08);
+
+    noise.connect(band);
+    band.connect(pourGain);
+    pourGain.connect(bus.dryInput);
+    noise.start(now + 0.4);
+    noise.stop(now + 2.1);
+
+    // Warm barista resolution chord as the Greenhouse logo settles
+    const chord = [
+      { hz: 349.23, delay: 1.85, dur: 1.5, gain: 0.08 },
+      { hz: 440.0, delay: 2.05, dur: 1.45, gain: 0.085 },
+      { hz: 523.25, delay: 2.28, dur: 1.4, gain: 0.08 },
+      { hz: 659.25, delay: 2.52, dur: 1.35, gain: 0.075 },
+    ];
+    chord.forEach((n) => {
+      playWarmRhodesNote(ctx, bus, n.hz, now + n.delay, n.dur, n.gain, true);
+    });
+  });
+}
+
 function scheduleAmbientBar(): void {
   if (!ambientActive || (typeof document !== 'undefined' && document.hidden)) {
     return;

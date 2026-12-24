@@ -14,7 +14,7 @@ import { BrandPreloader } from './components/BrandPreloader';
 import { ChapterEightInvestment } from './components/ChapterEightInvestment';
 import { ChaptersFiveToSeven } from './components/ChaptersFiveToSeven';
 import { ChaptersOneToThree } from './components/ChaptersOneToThree';
-import { CoffeeCupIntroPortal } from './components/CoffeeCupIntroPortal';
+import { LatteArtIntroPortal } from './components/LatteArtIntroPortal';
 import { ContentCalendarTab } from './components/ContentCalendarTab';
 import { DynamicCursor } from './components/DynamicCursor';
 import { EmailInquiryModal } from './components/ProposalModals';
@@ -28,7 +28,7 @@ import {
 import type { ServiceId } from './types/proposal';
 import { setCafeAmbienceActive, unlockCafeAudio } from './utils/cafeAudio';
 import { buildInquiryBody, buildWhatsAppBookingUrl } from './utils/contactLinks';
-import { shouldBypassCupIntro } from './utils/cupDiveTimeline';
+import { shouldBypassLatteIntro } from './utils/latteArtTimeline';
 import { downloadProposalPdf } from './utils/proposalPdf';
 
 const TOP_NAV_LINKS = [
@@ -44,7 +44,7 @@ function getInitialCupIntroOpen(): boolean {
   const reduced =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return !shouldBypassCupIntro(window.location.search, reduced);
+  return !shouldBypassLatteIntro(window.location.search, reduced);
 }
 
 type WorkspaceTab = 'proposal' | 'calendar';
@@ -142,7 +142,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-[#F2EFE9] text-[#14201C] antialiased selection:bg-[#093B32] selection:text-[#FAF8F4]">
       <BrandPreloader />
-      <CoffeeCupIntroPortal
+      <LatteArtIntroPortal
         open={cupIntroOpen}
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleGlobalSound}
@@ -482,7 +482,7 @@ export function App() {
                   className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/8 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-[#FAF8F4] hover:bg-white/16 transition-colors cursor-pointer"
                 >
                   <Coffee className="w-4 h-4 text-[#FFCA28]" />
-                  <span>Replay 3D Cup Entrance</span>
+                  <span>Replay Latte Art Intro</span>
                 </button>
               </div>
             </div>
